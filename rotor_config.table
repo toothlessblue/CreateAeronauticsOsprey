@@ -1,10 +1,15 @@
 return {
 -- Table: {1}
 {
-   ["analog_transmission_name"]="analog_transmission_1",
-   ["nil_relay_name"]="redstone_relay_17",
-   ["swivel_bearing_name"]="analog_transmission_1",
+   ["analog_transmission_names"]={2},
+   ["gearshift_relay_name"]="redstone_relay_17",
+   ["swivel_bearing_name"]="swivel_bearing_4",
    ["redstone_relay_output"]="top",
-   ["clutch_relay_name"]="redstone_relay_18",
+   ["rotor_side"]="right",
+},
+-- Table: {2}
+{
+   "analog_transmission_3",
+   "analog_transmission_4",
 },
 }

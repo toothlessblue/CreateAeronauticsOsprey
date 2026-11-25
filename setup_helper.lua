@@ -1,7 +1,7 @@
 local find = require('table_find')
 
 local function getPeripheralType(config, type_name, key)
-    local p = peripheral.find('analog_transmission')
+    local p = peripheral.find(type_name)
 
     if p == nil then
         error(string.format('Failed to find an %s peripheral', type_name))
@@ -9,6 +9,24 @@ local function getPeripheralType(config, type_name, key)
 
     config[key] = peripheral.getName(p)
     print(string.format('Got %s', type_name))
+end
+
+local function getAllPeripheralsOfType(config, type_name, key)
+    local ps = {peripheral.find(type_name)}
+
+    if #ps == 0 then
+        error(string.format('Failed to find an %s peripheral', type_name))
+    end
+
+    local names = {}
+
+    for k,v in pairs(ps) do
+        table.insert(names, peripheral.getName(v))
+    end
+
+    config[key] = names
+
+    print(string.format('Got %d %s', #ps, type_name))
 end
 
 local function getRedstoneRelays(config, expect)
@@ -21,15 +39,11 @@ local function getRedstoneRelays(config, expect)
     config['redstone_relay_output'] = 'top'
     print('Redstone relay output side set to "top" (must be manually changed if you wish)')
 
-    print()
-    print('Operator required for redstone relay setup.')
-
     for pi, pv in pairs(relays) do
-
         local entered_purpose_i
 
         if #expect == 1 then
-            entered_purpose = expect[1]
+            entered_purpose_i = 1
         else
             print()
             print(string.format('Turning on %s, please externally check the rotor from the outside and enter the number of the activated component.', peripheral.getName(pv)))
@@ -54,16 +68,35 @@ local function getRedstoneRelays(config, expect)
     end
 end
 
+local function getRotorSide(config)
+    print()
+    print('Which side of the aircraft is this rotor on?')
+    print('1. Left')
+    print('2. Right')
+    write('# ')
+    local side = tonumber(read())
+    
+    if side == 1 then
+        config['rotor_side'] = 'left'
+    elseif side == 2 then
+        config['rotor_side'] = 'right'
+    else
+        error('Invalid side entered, must be either 1 or 2')
+    end
+
+    print('Got rotor position.')
+end
+
 return function(filepath)
     print('First time setup.')
     local config = {}
 
-    getPeripheralType(config, 'analog_transmission', 'analog_transmission_name')
+    getAllPeripheralsOfType(config, 'analog_transmission', 'analog_transmission_names')
     getPeripheralType(config, 'swivel_bearing', 'swivel_bearing_name')
     getRedstoneRelays(config, {
-        'clutch',
-        'gearshift',
+        'gearshift'
     })
+    getRotorSide(config)
 
     print()
     print('Successfully completed rotor setup!')
