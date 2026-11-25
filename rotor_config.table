@@ -1,0 +1,10 @@
+return {
+-- Table: {1}
+{
+   ["analog_transmission_name"]="analog_transmission_1",
+   ["nil_relay_name"]="redstone_relay_17",
+   ["swivel_bearing_name"]="analog_transmission_1",
+   ["redstone_relay_output"]="top",
+   ["clutch_relay_name"]="redstone_relay_18",
+},
+}
