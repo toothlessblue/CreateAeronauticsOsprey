@@ -1,4 +1,4 @@
-local lookup_table = require('rpm_lookup_table_data')
+local lookup_table = require('../common/rpm_lookup_table_data')
 
 return function(target)
     -- some shortcuts (for max/min speed)

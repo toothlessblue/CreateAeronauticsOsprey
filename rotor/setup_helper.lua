@@ -1,5 +1,3 @@
-local find = require('table_find')
-
 local function getPeripheralType(config, type_name, key)
     local p = peripheral.find(type_name)
 
@@ -20,7 +18,7 @@ local function getAllPeripheralsOfType(config, type_name, key)
 
     local names = {}
 
-    for k,v in pairs(ps) do
+    for _,v in pairs(ps) do
         table.insert(names, peripheral.getName(v))
     end
 
@@ -39,7 +37,7 @@ local function getRedstoneRelays(config, expect)
     config['redstone_relay_output'] = 'top'
     print('Redstone relay output side set to "top" (must be manually changed if you wish)')
 
-    for pi, pv in pairs(relays) do
+    for _, pv in pairs(relays) do
         local entered_purpose_i
 
         if #expect == 1 then
