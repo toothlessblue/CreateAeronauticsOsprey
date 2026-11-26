@@ -1,4 +1,6 @@
 local ROTOR_CONFIG_FILEPATH = 'rotor_config.table'
+local modem = peripheral.wrap('bottom')
+modem.open(1)
 
 require('save_load_table')
 local debug_monitor = require('debug_monitor')
@@ -14,16 +16,7 @@ end
 local config = table.load(ROTOR_CONFIG_FILEPATH)
 
 local rotor = require('rotor_control_loop')(config, debug_monitor)
-local event_handler = require('rotor_event_handler')(config, rotor)
-
-local test_target = 0
-local function testTargetSetting()
-    while true do
-        test_target = math.fmod(test_target + (math.pi / 1.0), math.pi * 2.0)
-        rotor.target_angle.set(test_target)
-        sleep(3)
-    end
-end
+local event_handler = require('rotor_event_handler')(config, rotor, modem)
 
 print('Beginning control loop')
-parallel.waitForAll(rotor.loop, event_handler.loop, testTargetSetting)
+parallel.waitForAll(rotor.loop, event_handler.loop)
