@@ -16,6 +16,9 @@ return function(config, rotor, modem)
                 at1 = rotor.at1,
                 at2 = rotor.at2,
                 target_angle = rotor.target_angle,
+                pt1 = rotor.pt1,
+                pt2 = rotor.pt2,
+                propeller_speed = rotor.propeller_speed,
             }
 
             modem.transmit(replyChannel, constants.modem_channel, {
@@ -31,6 +34,15 @@ return function(config, rotor, modem)
             modem.transmit(replyChannel, constants.modem_channel, {
                 call = 'setTargetAngle',
                 nonce = payload.nonce,
+            })
+        end,
+
+        setPropellerSpeed = function(payload, replyChannel)
+            rotor.propeller_speed = payload.speed
+
+            modem.transmit(replyChannel, constants.modem_channel, {
+                call = 'setPropellerSpeed',
+                nonce = payload.nonce
             })
         end,
     }

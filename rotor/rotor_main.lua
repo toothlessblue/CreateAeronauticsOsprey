@@ -10,8 +10,23 @@ debug_monitor.setScale(0.5)
 debug_monitor.writeLine('Hello world!', 1)
 
 if not fs.exists(constants.config_filepath) then
-    local new_config = require('setup_helper')(constants.config_filepath)
-    table.save(new_config, constants.config_filepath)
+    local setup_helper = require('../common/setup_helper')
+
+    print('First time setup.')
+    local config = {}
+
+    setup_helper.getNPeripheralsOfType(config, 2, 'analog_transmission', 'swivel_transmission_names', 'angle control')
+    setup_helper.getNPeripheralsOfType(config, 2, 'analog_transmission', 'propeller_transmission_names', 'speed control')
+    setup_helper.getPeripheralType(config, 'swivel_bearing', 'swivel_bearing_name')
+    setup_helper.getRedstoneRelays(config, {
+        'gearshift',
+    }, 'top')
+    setup_helper.getString(config, 'rotor_side', {'left', 'right'}, 'Which side is the rotor on?')
+
+    print()
+    print('Successfully completed rotor setup!')
+
+    table.save(config, constants.config_filepath)
 end
 
 local config = table.load(constants.config_filepath)
