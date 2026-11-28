@@ -1,9 +1,10 @@
 - [x] check distance detector aeronautics compat
     - it is not compatible
 
-- [ ] tail propeller for controlling pitch
+- [x] tail propeller for controlling pitch
 
-- [ ] engine controller (on/off)
+- [x] engine controller (on/off)
+
 - [ ] startup sequence
     - ensure sub computers turned on
     - ensure sub computers are running by using marco command

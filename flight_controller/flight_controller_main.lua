@@ -1,20 +1,30 @@
-local nonce = require('../common/nonce_helper')
+require('../common/save_load_table')
+local constants = require('constants')
 
-local left_modem = peripheral.wrap('left')
-local right_modem = peripheral.wrap('right')
+local modem = peripheral.wrap('left')
+if modem == nil then error('Failed to get left modem') end
+modem.open(constants.modem_broadcast_channel)
 
-if left_modem == nil then error('Failed to get left modem') end
-if right_modem == nil then error('Failed to get right modem') end
+if not fs.exists(constants.config_filepath) then
+    local setup_helper = require('../common/setup_helper')
+    local config = {}
 
-left_modem.open(1)
-right_modem.open(1)
+    setup_helper.getPeripheralType(config, 'gimbal_sensor', 'gimbal_sensor_name')
+    setup_helper.getPeripheralType(config, 'monitor', 'monitor_name')
+    setup_helper.getPeripheralType(config, 'create:fluid_tank', 'fluid_tank_name')
+    setup_helper.getPeripheralType(config, 'altitude_sensor', 'altitude_sensor_name')
+    setup_helper.getMappedPeripheralsOfType(config, 3, 'velocity_sensor', function (p)
+        return string.format('velocity_sensor_%s_name', p.getAxis()), peripheral.getName(p)
+    end)
+    setup_helper.getNPeripheralsOfType(config, 1, 'optical_sensor', 'forward_optical_sensor_name', 'front facing optical sensor')
+    setup_helper.getNPeripheralsOfType(config, 1, 'optical_sensor', 'down_optical_sensor_name', 'down facing optical sensor')
+    setup_helper.getNumber(config, 'unique_modem_channel', 'Enter a modem channel that will be unique to this computer.')
 
-right_modem.transmit(1, 1, {call = 'setTargetAngle', target = math.pi / 4.0, nonce = nonce:get()})
-right_modem.transmit(1, 1, {call = 'setPropellerSpeed', speed = 0.2, nonce = nonce:get()})
-left_modem.transmit(1, 1, {call = 'setTargetAngle', target = math.pi / 4.0, nonce = nonce:get()})
-left_modem.transmit(1, 1, {call = 'setPropellerSpeed', speed = 0.2, nonce = nonce:get()})
 
-print(os.pullEvent('modem_message'))
-print(os.pullEvent('modem_message'))
-print(os.pullEvent('modem_message'))
-print(os.pullEvent('modem_message'))
+    table.save(config, constants.config_filepath)
+end
+
+local config = table.load(constants.config_filepath)
+modem.open(config['unique_modem_channel'])
+
+require('subsystem_finder_helper')(modem, config)

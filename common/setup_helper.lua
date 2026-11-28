@@ -39,7 +39,35 @@ return {
             table.insert(chosen_names, peripheral.getName(peripherals[selected]))
         end
 
-        config[key] = chosen_names
+        if n > 1 then
+            config[key] = chosen_names
+        else
+            config[key] = chosen_names[1]
+        end
+    end,
+
+    getMappedPeripheralsOfType = function(config, expected_count, type_name, mapper)
+        local peripherals = table.pack(peripheral.find(type_name))
+
+        if #peripherals ~= expected_count then
+            error(
+                string.format(
+                    'Got unexpected number of %s (got %d, expected %d)',
+                    type_name,
+                    #peripherals,
+                    expected_count
+                )
+            )
+        end
+
+        for k,p in pairs(peripherals) do
+            if k ~= 'n' then
+                local key, value = mapper(p)
+                if key ~= nil then
+                    config[key] = value
+                end
+            end
+        end
     end,
 
     getRedstoneRelays = function(config, expect, activation_side)
@@ -101,5 +129,19 @@ return {
         end
 
         config[key] = options[choice]
+    end,
+
+    getNumber = function(config, key, question)
+        print()
+        print(question)
+        write('# ')
+
+        local choice = tonumber(read())
+
+        if choice == nil then
+            error('Entered invalid number as answer to question "' .. question .. '"')
+        end
+
+        config[key] = choice
     end,
 }

@@ -1,10 +1,9 @@
 require('../common/save_load_table')
 local constants = require('constants')
-local debug_monitor = require('debug_monitor')
+local debug_monitor = require('../common/debug_monitor')
 
 local modem = peripheral.wrap('bottom')
 if modem == nil then error('Failed to get bottom modem') end
-modem.open(constants.modem_channel)
 
 debug_monitor.setScale(0.5)
 debug_monitor.writeLine('Hello world!', 1)
@@ -22,6 +21,7 @@ if not fs.exists(constants.config_filepath) then
         'gearshift',
     }, 'top')
     setup_helper.getString(config, 'rotor_side', {'left', 'right'}, 'Which side is the rotor on?')
+    setup_helper.getNumber(config, 'unique_modem_channel', 'Enter a modem channel that will be unique to this computer.')
 
     print()
     print('Successfully completed rotor setup!')
@@ -30,6 +30,10 @@ if not fs.exists(constants.config_filepath) then
 end
 
 local config = table.load(constants.config_filepath)
+require('../common/create_startup_entry')
+
+modem.open(constants.modem_broadcast_channel)
+modem.open(config.unique_modem_channel)
 
 local rotor = require('rotor_control_loop')(config, debug_monitor)
 local handlers = require('rotor_event_handlers')(config, rotor, modem)

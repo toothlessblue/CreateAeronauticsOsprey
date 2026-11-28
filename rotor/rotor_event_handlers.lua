@@ -1,10 +1,15 @@
-local constants = require('constants')
-
 return function(config, rotor, modem)
     local payload_handlers = {
         marco = function(payload, replyChannel)
             print('Marco, polo!')
-            modem.transmit(replyChannel, constants.modem_channel, { call = 'polo' })
+            modem.transmit(replyChannel, config.unique_modem_channel, { call = 'polo' })
+        end,
+
+        identify = function(payload, replyChannel)
+            modem.transmit(replyChannel, config.unique_modem_channel, {
+                id = string.format('rotor-%s', config.rotor_side),
+                nonce = payload.nonce
+            })
         end,
 
         getRotorData = function(payload, replyChannel)
@@ -21,7 +26,7 @@ return function(config, rotor, modem)
                 propeller_speed = rotor.propeller_speed,
             }
 
-            modem.transmit(replyChannel, constants.modem_channel, {
+            modem.transmit(replyChannel, config.unique_modem_channel, {
                 call = 'getRotorData',
                 nonce = payload.nonce,
                 data = data,
@@ -31,7 +36,7 @@ return function(config, rotor, modem)
         setTargetAngle = function(payload, replyChannel)
             rotor.target_angle = payload.target
 
-            modem.transmit(replyChannel, constants.modem_channel, {
+            modem.transmit(replyChannel, config.unique_modem_channel, {
                 call = 'setTargetAngle',
                 nonce = payload.nonce,
             })
@@ -40,7 +45,7 @@ return function(config, rotor, modem)
         setPropellerSpeed = function(payload, replyChannel)
             rotor.propeller_speed = payload.speed
 
-            modem.transmit(replyChannel, constants.modem_channel, {
+            modem.transmit(replyChannel, config.unique_modem_channel, {
                 call = 'setPropellerSpeed',
                 nonce = payload.nonce
             })
