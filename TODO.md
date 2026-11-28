@@ -11,6 +11,10 @@
 
 - [ ] continually ensure subsystem connectivity
     - [ ] link to warning system
+    - [ ] give different subsystems criticality levels
+        - [ ] rotors most critical 
+        - [ ] tail rotor mid critical (could still fly without I think)
+        - [ ] winch not critical
 
 - [ ] fuel tank monitoring system
 
@@ -53,4 +57,3 @@
             - [ ] "overstressed"
             - [ ] "subsystem failure"
     - [ ] play warnings based on sensor readings
-
