@@ -5,9 +5,12 @@
 
 - [x] engine controller (on/off)
 
-- [ ] startup sequence
+- [x] startup sequence
     - ensure sub computers turned on
     - ensure sub computers are running by using marco command
+
+- [ ] continually ensure subsystem connectivity
+    - [ ] link to warning system
 
 - [ ] fuel tank monitoring system
 
@@ -38,6 +41,7 @@
     - control via computer (maybe create subsystem to give it a target height)
 
 - [ ] warning sounds
+    - [ ] create playback helper
     - [ ] record and edit sounds
         - [ ] "terrain"
         - [ ] "altitude"
@@ -45,4 +49,8 @@
         - [ ] "maximum altitude, cannot reach target"
         - [ ] "Low fuel, x minutes remaining"
         - [ ] "Fuel level critical, land immediately"
-    - [ ] create playback helper
+        - [ ] "engine failure"
+            - [ ] "overstressed"
+            - [ ] "subsystem failure"
+    - [ ] play warnings based on sensor readings
+
