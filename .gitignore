@@ -1,3 +1,4 @@
 rotor_config.table
 library/
 .luarc.json
+startup/
