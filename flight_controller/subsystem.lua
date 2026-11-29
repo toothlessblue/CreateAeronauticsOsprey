@@ -61,6 +61,8 @@ function subsystem:checkComputerOn()
             )
         )
     end
+
+    self.unready_timer = os.startTimer(10)
 end
 
 function subsystem:sendIdentifyPacket()
@@ -78,9 +80,12 @@ function subsystem:getTimerHandler()
             return
         end
 
+        if self.ready then
+            os.queueEvent('subsystem_unready', self)
+        end
+
         self.ready = false
         self:checkComputerOn()
-        os.queueEvent('subsystem_unready', self)
     end
 end
 
