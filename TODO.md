@@ -9,16 +9,17 @@
     - ensure sub computers turned on
     - ensure sub computers are running by using marco command
 
-- [ ] continually ensure subsystem connectivity
+- [x] continually ensure subsystem connectivity
     - [ ] link to warning system
-    - [ ] give different subsystems criticality levels
-        - [ ] rotors most critical 
-        - [ ] tail rotor mid critical (could still fly without I think)
-        - [ ] winch not critical
+    - [x] give different subsystems criticality levels
+        - [x] rotors most critical 
+        - [x] tail rotor mid critical (could still fly without I think)
+        - [x] winch not critical
 
 - [ ] fuel tank monitoring system
 
 - [ ] begin implementing flight controls
+    - [ ] implement PID controllers
     - [ ] pilot mode switching 
         - [ ] vtol mode
             - [ ] forward, backward, yaw
@@ -26,24 +27,28 @@
             - [ ] auto height hold
                 - must detect when cannot reach height (upward velocity = 0, max propeller speed, not at target height)
             - [ ] auto land
+            - [ ] pitch target option where aircraft can be pitched to any angle (this would be sick to show off)
         - [ ] raw heli mode
-            - might be no purpose for this
+            - might be no purpose for this (except aerobatics)
             - pitch, roll, yaw
             - collective
         - [ ] taxi mode
+            - minimal propeller speed (not enough to lift aircraft)
+            - just for moving on a runway
+        - [ ] flight mode
+            - fly like plane
+            - probably no autopilot systems for this mode, I think it would be harder to implement
     - [ ] keyboard controls
-    - [ ] PID controllers
 
-- [ ] warning system
-    - [ ] use available peripherals for detections (like ASL)
-        - advanced peripherals is not compatible :(
 
 - [ ] winch!
     - this will be really cool
     - just has to be a simple rope connector on a winch 
     - give it power via engine
-    - control via computer (maybe create subsystem to give it a target height)
+    - control via computer
+        - can give it a target height by combining winch current length with altimeter
 
+- [ ] warning system
 - [ ] warning sounds
     - [ ] create playback helper
     - [ ] record and edit sounds

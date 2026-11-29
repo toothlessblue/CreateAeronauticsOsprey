@@ -7,8 +7,10 @@ return function(config, rotor, modem)
 
         identify = function(payload, replyChannel)
             modem.transmit(replyChannel, config.unique_modem_channel, {
+                call = 'identify',
                 id = string.format('rotor-%s', config.rotor_side),
-                nonce = payload.nonce
+                computer_id = modem.getNameLocal(),
+                nonce = payload.nonce,
             })
         end,
 
@@ -47,29 +49,13 @@ return function(config, rotor, modem)
 
             modem.transmit(replyChannel, config.unique_modem_channel, {
                 call = 'setPropellerSpeed',
-                nonce = payload.nonce
+                nonce = payload.nonce,
             })
         end,
     }
 
     return {
-        modem_message = function(event_data)
-            local event, side, channel, replyChannel, payload, distance = table.unpack(event_data)
-
-            if type(payload) ~= 'table' then
-                return
-            end
-            if payload.call == nil then
-                return
-            end
-
-            local handler = payload_handlers[payload.call]
-            if handler == nil then
-                return
-            end
-
-            handler(payload, replyChannel)
-        end,
+        modem_message = require('../common/modem_message_event_handler')(payload_handlers),
 
         monitor_touch = function(event_data) end,
     }
