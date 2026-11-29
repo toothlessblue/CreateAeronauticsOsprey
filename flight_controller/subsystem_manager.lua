@@ -1,16 +1,15 @@
 local constants = require('constants')
 local criticality = require('../common/criticality_enum')
-local subsystem_class = require('subsystem')
 local table_map = require('../common/table_map')
 
 return function(config, modem)
     return {
         subsystems = {},
 
-        addSubsystem = function(self, id, criticality_level)
-            self.subsystems[id] = subsystem_class.new(config, modem, id, criticality_level)
+        addSubsystem = function(self, subsystem)
+            self.subsystems[subsystem.id] = subsystem
 
-            print('Added subsystem', id)
+            print('Added subsystem', subsystem.id)
         end,
 
         broadcastIdentifyPing = function()

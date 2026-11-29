@@ -1,6 +1,8 @@
 require('../common/save_load_table')
 local constants = require('constants')
 local criticality = require('../common/criticality_enum')
+local subsystem_class = require('subsystem')
+local rotor_subsystem_class = require('rotor_subsystem')
 
 local modem = peripheral.wrap('left')
 if modem == nil then
@@ -57,12 +59,19 @@ modem.open(config['unique_modem_channel'])
 
 local subsystem_manager = require('subsystem_manager')(config, modem)
 
-subsystem_manager:addSubsystem('rotor-left', criticality.CRITICAL)
-subsystem_manager:addSubsystem('rotor-right', criticality.CRITICAL)
-subsystem_manager:addSubsystem('tail-rotor', criticality.SUB_CRITICAL)
-subsystem_manager:addSubsystem('winch', criticality.NON_CRITICAL)
+local rotorLeft = rotor_subsystem_class.new(config, modem, 'rotor-left', criticality.CRITICAL)
+local rotorRight = rotor_subsystem_class.new(config, modem, 'rotor-right', criticality.CRITICAL)
+local tailRotor = subsystem_class.new(config, modem, 'tail-rotor', criticality.SUB_CRITICAL)
+local winch = subsystem_class.new(config, modem, 'winch', criticality.NON_CRITICAL)
+
+subsystem_manager:addSubsystem(rotorLeft)
+subsystem_manager:addSubsystem(rotorRight)
+subsystem_manager:addSubsystem(tailRotor)
+subsystem_manager:addSubsystem(winch)
 subsystem_manager:broadcastIdentifyPing()
 
 local event_handlers = require('event_handlers')(subsystem_manager)
 
-parallel.waitForAll(subsystem_manager:loop(), require('../common/event_handler')(event_handlers))
+local flight_control_loop = require('flight_control_loop')(config, rotorLeft, rotorRight, tailRotor)
+
+parallel.waitForAll(subsystem_manager:loop(), require('../common/event_handler')(event_handlers), flight_control_loop)

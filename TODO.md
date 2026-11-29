@@ -11,14 +11,17 @@
 
 - [x] continually ensure subsystem connectivity
     - [ ] link to warning system
+        - [ ] prompt pilot for manual restart if computer is on and not responding
     - [x] give different subsystems criticality levels
         - [x] rotors most critical 
         - [x] tail rotor mid critical (could still fly without I think)
         - [x] winch not critical
 
-- [ ] fuel tank monitoring system
+I'm not happy with the implementation, I wrote half of it while drunk and I couldn't test as I write (editing code remotely),
+it definitely could've been done better. But it works, it periodically checks the computers are still responding and will attempt
+to turn them back on if it detects they're off
 
-- [ ] begin implementing flight controls
+- [x] begin implementing flight controls
     - [ ] implement PID controllers
     - [ ] pilot mode switching 
         - [ ] vtol mode
@@ -40,6 +43,7 @@
             - probably no autopilot systems for this mode, I think it would be harder to implement
     - [ ] keyboard controls
 
+- [ ] fuel tank monitoring system
 
 - [ ] winch!
     - this will be really cool
