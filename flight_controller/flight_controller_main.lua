@@ -1,4 +1,5 @@
 require('../common/save_load_table')
+local PIDController = require('../common/pid_controller')
 local GraphDrawer = require('../common/graph_drawer')
 local constants = require('constants')
 local criticality = require('../common/criticality_enum')
@@ -72,7 +73,10 @@ subsystem_manager:addSubsystem(tailRotor)
 subsystem_manager:addSubsystem(winch)
 subsystem_manager:broadcastIdentifyPing()
 
-local event_handlers = require('event_handlers')(subsystem_manager)
+local altitude_pid_controller = PIDController.new(2.0, 0.07, 3.0)
+altitude_pid_controller:setPoint(0)
+
+local event_handlers = require('event_handlers')(subsystem_manager, altitude_pid_controller)
 
 local graph_data = {
     {
@@ -93,22 +97,28 @@ local graph_data = {
     },
     {
         color = colors.white,
-        data = {}
+        data = {},
     },
     {
         color = colors.red,
-        data = {}
+        data = {},
     },
     {
         color = colors.yellow,
-        data = {}
-    }
+        data = {},
+    },
 }
 
-local pitch_pid_graph = GraphDrawer.new(peripheral.wrap(config['monitor_name']))
+local pid_graph = GraphDrawer.new(peripheral.wrap(config['monitor_name']))
 
-pitch_pid_graph:setData(graph_data)
+pid_graph:setData(graph_data)
 
-local flight_control_loop = require('flight_control_loop')(config, rotorLeft, rotorRight, tailRotor, pitch_pid_graph)
 
-parallel.waitForAll(subsystem_manager:loop(), require('../common/event_handler')(event_handlers), flight_control_loop, pitch_pid_graph:drawLoop(0.1))
+local flight_control_loop = require('flight_control_loop')(config, rotorLeft, rotorRight, tailRotor, pid_graph, altitude_pid_controller)
+
+parallel.waitForAll(
+    subsystem_manager:loop(),
+    require('../common/event_handler')(event_handlers),
+    flight_control_loop,
+    pid_graph:drawLoop(0.1)
+)

@@ -7,7 +7,6 @@ return function(handlers)
 
             if type(handlers[event_data[1]]) == 'function' then
                 handlers[event_data[1]](event_data)
-
             elseif type(handlers[event_data[1]]) == 'table' then
                 for k, v in pairs(handlers[event_data[1]]) do
                     if k ~= 'n' then

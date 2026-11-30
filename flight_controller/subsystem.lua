@@ -65,14 +65,6 @@ function subsystem:checkComputerOn()
     self.unready_timer = os.startTimer(10)
 end
 
-function subsystem:sendIdentifyPacket()
-    if self.modem_channel == nil then
-        return
-    end
-
-    self.modem.transmit(self.modem_channel, self.config.unique_modem_channel, { call = 'identify' })
-end
-
 function subsystem:getTimerHandler()
     return function(event_data)
         local _, timer_id = table.unpack(event_data)

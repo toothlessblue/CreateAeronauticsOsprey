@@ -56,7 +56,5 @@ return function(config, rotor, modem)
 
     return {
         modem_message = require('../common/modem_message_event_handler')(payload_handlers),
-
-        monitor_touch = function(event_data) end,
     }
 end

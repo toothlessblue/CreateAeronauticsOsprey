@@ -10,8 +10,10 @@ function PIDController.new(kp, ki, kd)
     new.set_point = 0
     new.fi = 0
     new.fapp = 0
-    new.last_error = 0
+    new.last_error = {0}
     new.last_value = 0
+
+    new.error_steps = 1
 
     return new
 end
@@ -23,15 +25,17 @@ end
 function PIDController:tick(actual_value)
     local v_error = self.set_point - actual_value
 
-    local error_velocity = v_error - self.last_error
-    self.last_error = v_error
+    local error_velocity = v_error - self.last_error[1]
+    table.insert(self.last_error, v_error)
+    if #self.last_error > self.error_steps then
+        table.remove(self.last_error, 1)
+    end
 
     local fp = v_error * self.kp
 
     self.fi = self.fi + (v_error * self.ki)
 
-    local fd = self.kd * error_velocity / 0.05 -- 0.05 = time between ticks in seconds
-
+    local fd = self.kd * error_velocity / 0.2 -- time between ticks in seconds
 
     self.fapp = fp + self.fi + fd
 

@@ -14,8 +14,6 @@ local function configureMonitor(monitor)
     local size_y, size_x = term.getSize(true)
 
     term.redirect(other_term)
-    print('term size', size_x, size_y)
-
     return size_x, size_y
 end
 
