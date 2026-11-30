@@ -42,6 +42,10 @@ return function(config, debug_monitor)
     end
 
     local function setPropellerTransmissionSignal(value)
+        if value < 0 then
+            value = 0
+        end
+
         local settings = rpm_lookup_table(value)
         propeller_transmissions[1].setSignal(settings.at1)
         propeller_transmissions[2].setSignal(settings.at2)

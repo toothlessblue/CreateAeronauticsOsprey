@@ -1,8 +1,10 @@
 require('../common/save_load_table')
+local GraphDrawer = require('../common/graph_drawer')
 local constants = require('constants')
 local criticality = require('../common/criticality_enum')
 local subsystem_class = require('subsystem')
 local rotor_subsystem_class = require('rotor_subsystem')
+local tail_rotor_subsystem_class = require('tail_rotor_subsystem')
 
 local modem = peripheral.wrap('left')
 if modem == nil then
@@ -61,7 +63,7 @@ local subsystem_manager = require('subsystem_manager')(config, modem)
 
 local rotorLeft = rotor_subsystem_class.new(config, modem, 'rotor-left', criticality.CRITICAL)
 local rotorRight = rotor_subsystem_class.new(config, modem, 'rotor-right', criticality.CRITICAL)
-local tailRotor = subsystem_class.new(config, modem, 'tail-rotor', criticality.SUB_CRITICAL)
+local tailRotor = tail_rotor_subsystem_class.new(config, modem, 'tail-rotor', criticality.SUB_CRITICAL)
 local winch = subsystem_class.new(config, modem, 'winch', criticality.NON_CRITICAL)
 
 subsystem_manager:addSubsystem(rotorLeft)
@@ -72,6 +74,41 @@ subsystem_manager:broadcastIdentifyPing()
 
 local event_handlers = require('event_handlers')(subsystem_manager)
 
-local flight_control_loop = require('flight_control_loop')(config, rotorLeft, rotorRight, tailRotor)
+local graph_data = {
+    {
+        color = colors.blue,
+        data = {},
+    },
+    {
+        color = colors.purple,
+        data = {},
+    },
+    {
+        color = colors.green,
+        data = {},
+    },
+    {
+        color = colors.brown,
+        data = {},
+    },
+    {
+        color = colors.white,
+        data = {}
+    },
+    {
+        color = colors.red,
+        data = {}
+    },
+    {
+        color = colors.yellow,
+        data = {}
+    }
+}
 
-parallel.waitForAll(subsystem_manager:loop(), require('../common/event_handler')(event_handlers), flight_control_loop)
+local pitch_pid_graph = GraphDrawer.new(peripheral.wrap(config['monitor_name']))
+
+pitch_pid_graph:setData(graph_data)
+
+local flight_control_loop = require('flight_control_loop')(config, rotorLeft, rotorRight, tailRotor, pitch_pid_graph)
+
+parallel.waitForAll(subsystem_manager:loop(), require('../common/event_handler')(event_handlers), flight_control_loop, pitch_pid_graph:drawLoop(0.1))

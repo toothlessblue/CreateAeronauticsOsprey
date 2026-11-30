@@ -13,7 +13,7 @@ return function(config, rotor, modem)
             })
         end,
 
-        setSpeed = function(payload, replyChannel)
+        setPropellerSpeed = function(payload, replyChannel)
             rotor.setSpeed(payload.speed)
 
             modem.transmit(replyChannel, config.unique_modem_channel, { call = 'setSpeed', nonce = payload.nonce })
@@ -21,6 +21,6 @@ return function(config, rotor, modem)
     }
 
     return {
-        modem_message = require('../common/modem_message_event_handler')(payload_handlers),
+        modem_message = {require('../common/modem_message_event_handler')(payload_handlers)},
     }
 end
