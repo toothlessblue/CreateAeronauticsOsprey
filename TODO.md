@@ -21,15 +21,13 @@ I'm not happy with the implementation, I wrote half of it while drunk and I coul
 it definitely could've been done better. But it works, it periodically checks the computers are still responding and will attempt
 to turn them back on if it detects they're off
 
-- [ ] update rotor control loop to accept negative propeller speeds and toggle a gearshift
-
 - [x] begin implementing flight controls
-    - [ ] implement PID controllers
+    - [x] implement PID controllers
     - [ ] pilot mode switching 
-        - [ ] vtol mode
+        - [x] vtol mode
             - [ ] forward, backward, yaw
                 - [ ] speed limit? adjustable via monitor?
-            - [ ] auto height hold
+            - [x] auto height hold
                 - must detect when cannot reach height (upward velocity = 0, max propeller speed, not at target height)
             - [ ] auto land
             - [ ] pitch target option where aircraft can be pitched to any angle (this would be sick to show off)
