@@ -5,7 +5,6 @@ return function(config, rotor, modem)
         end,
 
         identify = function(payload, replyChannel)
-            print('got identify packet!', replyChannel, config.unique_modem_channel)
             modem.transmit(replyChannel, config.unique_modem_channel, {
                 call = 'identify',
                 id = 'tail-rotor',

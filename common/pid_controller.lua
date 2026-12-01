@@ -12,8 +12,9 @@ function PIDController.new(kp, ki, kd)
     new.fapp = 0
     new.last_error = {0}
     new.last_value = 0
+    new.current_value = 0
 
-    new.error_steps = 1
+    new.error_steps = 3
 
     return new
 end
@@ -23,6 +24,7 @@ function PIDController:setPoint(value)
 end
 
 function PIDController:tick(actual_value)
+    self.current_value = actual_value
     local v_error = self.set_point - actual_value
 
     local error_velocity = v_error - self.last_error[1]
@@ -35,7 +37,7 @@ function PIDController:tick(actual_value)
 
     self.fi = self.fi + (v_error * self.ki)
 
-    local fd = self.kd * error_velocity / 0.2 -- time between ticks in seconds
+    local fd = self.kd * error_velocity / (#self.last_error * 0.2) -- number of ticks since error recording * time between ticks in seconds
 
     self.fapp = fp + self.fi + fd
 

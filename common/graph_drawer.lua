@@ -111,7 +111,15 @@ function GraphDrawer:drawLoop(interval_s)
     local me = self
     return function ()
         while true do
-            me:draw()
+            local success, error_s = pcall(function()
+                me:draw()
+            end)
+
+            if not success then
+                term.redirect(term.native())
+                error(error_s)
+            end
+
             sleep(interval_s)
         end
     end

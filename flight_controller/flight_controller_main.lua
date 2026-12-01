@@ -1,4 +1,5 @@
 require('../common/save_load_table')
+require('../common/math_clamp')
 local PIDController = require('../common/pid_controller')
 local GraphDrawer = require('../common/graph_drawer')
 local constants = require('constants')
@@ -73,7 +74,7 @@ subsystem_manager:addSubsystem(tailRotor)
 subsystem_manager:addSubsystem(winch)
 subsystem_manager:broadcastIdentifyPing()
 
-local altitude_pid_controller = PIDController.new(2.0, 0.07, 3.0)
+local altitude_pid_controller = PIDController.new(2.0, 0.07, 5.0)
 altitude_pid_controller:setPoint(0)
 
 local event_handlers = require('event_handlers')(subsystem_manager, altitude_pid_controller)
@@ -113,8 +114,9 @@ local pid_graph = GraphDrawer.new(peripheral.wrap(config['monitor_name']))
 
 pid_graph:setData(graph_data)
 
+local sensor_cluster = require('sensor_cluster')(config)
 
-local flight_control_loop = require('flight_control_loop')(config, rotorLeft, rotorRight, tailRotor, pid_graph, altitude_pid_controller)
+local flight_control_loop = require('flight_control_loop')(config, rotorLeft, rotorRight, tailRotor, pid_graph, altitude_pid_controller, sensor_cluster)
 
 parallel.waitForAll(
     subsystem_manager:loop(),
