@@ -1,7 +1,10 @@
-local PIDController = require('../common/pid')
+local PIDController = require('../common/pid_controller')
 
 ---@param subsystems SubsystemManager
-return function(subsystems, pid_graph, sensor_cluster)
+---@param pid_graph PIDGraph 
+---@param sensor_cluster table
+---@param input_manager InputManager
+return function(subsystems, pid_graph, sensor_cluster, input_manager)
     local roll_pid = PIDController.new(0.15, 0.005, 0.4)
     roll_pid.error_steps = 2
     roll_pid.input_rounding = 1000
@@ -13,6 +16,7 @@ return function(subsystems, pid_graph, sensor_cluster)
     velocity_z_pid.error_steps = 10
 
     local altitude_pid = PIDController.new(2.0, 0.07, 5.0)
+    altitude_pid:setPoint(sensor_cluster.altitude.getHeight())
 
     local rotorLeft = subsystems:get('rotor-left')
     local rotorRight = subsystems:get('rotor-right')
@@ -32,10 +36,10 @@ return function(subsystems, pid_graph, sensor_cluster)
 
     return function()
         while true do
-            if rotorLeft.ready and rotorRight.ready and tailRotor.ready then
+            if subsystems:getCriticalityStatus() > 1 then
                 break
             end
-            sleep(0.05)
+            sleep(0.1)
         end
 
         print('All systems readied')
@@ -46,6 +50,12 @@ return function(subsystems, pid_graph, sensor_cluster)
 
         while true do
             sleep(0.2)
+
+            if input_manager:isKeyPressed(keys.t) then
+                altitude_pid:setPoint(altitude_pid.set_point + 1)
+            elseif input_manager:isKeyPressed(keys.g) then
+                altitude_pid:setPoint(altitude_pid.set_point - 1)
+            end
 
             local current_speed = table.pack(sensor_cluster.velocity.getRotated())
             local pitch = sensor_cluster.gimbal.getPitch()

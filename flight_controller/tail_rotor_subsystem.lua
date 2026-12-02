@@ -12,6 +12,10 @@ function tail_rotor_subsystem.new(config, modem, id, criticality)
 end
 
 function tail_rotor_subsystem:setPropellerSpeed(speed)
+    if self.modem_channel == nil then
+        return
+    end
+
     self.modem.transmit(self.modem_channel, self.config.unique_modem_channel, {
         call = 'setPropellerSpeed',
         speed = speed,

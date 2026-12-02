@@ -6,6 +6,8 @@ InputManager.__index = InputManager
 function InputManager.new()
     local self = setmetatable({}, InputManager)
 
+    self.pressed_keys = {}
+
     return self
 end
 
@@ -14,16 +16,22 @@ function InputManager:isKeyPressed(keycode)
     return self.pressed_keys[keycode] ~= nil
 end
 
----@param event_data [string, number]
-function InputManager:keyEventHandler(event_data)
-    local _, key = table.unpack(event_data)
-    self.pressed_keys[key] = true
+---@return function
+function InputManager:getKeyEventHandler()
+    local me = self
+    return function(event_data)
+        local _, key = table.unpack(event_data)
+        me.pressed_keys[key] = true
+    end
 end
 
----@param event_data [string, number]
-function InputManager:keyUpEventHandler(event_data)
-    local _, key = table.unpack(event_data)
-    self.pressed_keys[key] = nil
+---@return function
+function InputManager:getKeyUpEventHandler()
+    local me = self
+    return function(event_data)
+        local _, key = table.unpack(event_data)
+        me.pressed_keys[key] = nil
+    end
 end
 
 return InputManager

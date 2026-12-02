@@ -45,7 +45,7 @@ end
 ---@return function[]
 function SubsystemManager:getIdentifyReplyHandlers()
     return table_map(self.subsystems, function(_, v)
-        return v:getTimerHandler()
+        return v:getIdentifyHandler()
     end)
 end
 
@@ -60,10 +60,9 @@ end
 function SubsystemManager:getCriticalityStatus()
     local status = criticality.NON_CRITICAL
 
-    for i = 1, #self.subsystems do
-        local s = self.subsystems[i]
-        if not s.ready then
-            status = math.min(status, s.criticality)
+    for _,v in pairs(self.subsystems) do
+        if not v.ready then
+            status = math.min(status, v.criticality)
         end
     end
 
@@ -76,8 +75,8 @@ function SubsystemManager:managementLoop()
         print('Beginning subsystem management loop')
 
         while true do
-            sleep(5)
             me:broadcastIdentifyPing()
+            sleep(5)
         end
     end
 end

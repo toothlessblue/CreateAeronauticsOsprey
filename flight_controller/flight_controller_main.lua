@@ -7,6 +7,7 @@ local subsystem_class = require('subsystem')
 local SubsystemManager = require('subsystem_manager')
 local RotorSubsystem = require('rotor_subsystem')
 local TailRotorSubsystem = require('tail_rotor_subsystem')
+local InputManager = require('input_manager')
 
 local config = require('get_or_create_config')
 local sensor_cluster = require('sensor_cluster')(config)
@@ -29,9 +30,10 @@ subsystem_manager:addSubsystem(rotorLeft)
 subsystem_manager:addSubsystem(rotorRight)
 subsystem_manager:addSubsystem(tailRotor)
 subsystem_manager:addSubsystem(winch)
-subsystem_manager:broadcastIdentifyPing()
 
-local event_handlers = require('event_handlers')(subsystem_manager)
+local input_manager = InputManager.new()
+
+local event_handlers = require('event_handlers')(subsystem_manager, input_manager)
 
 local pid_graph = GraphDrawer.new(peripheral.wrap(config['monitor_name']))
 pid_graph:setData({
@@ -66,10 +68,10 @@ pid_graph:setData({
 })
 
 
-local flight_control_loop = require('flight_control_loop')(subsystem_manager, pid_graph, sensor_cluster)
+local flight_control_loop = require('flight_control_loop')(subsystem_manager, pid_graph, sensor_cluster, input_manager)
 
 parallel.waitForAll(
-    subsystem_manager:loop(),
+    subsystem_manager:managementLoop(),
     require('../common/event_handler')(event_handlers),
     flight_control_loop,
     pid_graph:drawLoop(0.1)
