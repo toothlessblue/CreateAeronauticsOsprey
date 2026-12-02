@@ -1,8 +1,18 @@
-local subsystem = {}
-subsystem.__index = subsystem
+---@class Subsystem
+---@field modem ccTweaked.peripheral.WiredModem
+---@field id string
+---@field config table
+---@field criticality number
+---@field ready boolean
+---@field modem_channel number
+---@field unready_timer number
+---@field computer_id string
+---@field computer_peripheral ccTweaked.peripheral.Computer
+local Subsystem = {}
+Subsystem.__index = Subsystem
 
-function subsystem.new(config, modem, id, criticality)
-    local self = setmetatable({}, subsystem)
+function Subsystem.new(config, modem, id, criticality)
+    local self = setmetatable({}, Subsystem)
 
     self.modem = modem
     self.config = config
@@ -17,7 +27,8 @@ function subsystem.new(config, modem, id, criticality)
     return self
 end
 
-function subsystem:getIdentifyHandler()
+---@return function
+function Subsystem:getIdentifyHandler()
     local me = self
 
     return function(payload, reply_channel)
@@ -26,7 +37,7 @@ function subsystem:getIdentifyHandler()
         end
 
         if not me.ready then
-            os.queueEvent('subsystem_ready', self)
+            os.queueEvent('Subsystem_ready', self)
         end
 
         me.modem_channel = reply_channel
@@ -34,7 +45,7 @@ function subsystem:getIdentifyHandler()
         me.computer_id = payload.computer_id
 
         if me.computer_peripheral == nil and me.computer_id ~= nil then
-            me.computer_peripheral = peripheral.wrap(me.computer_id)
+            me.computer_peripheral = peripheral.wrap(me.computer_id) --[[@as ccTweaked.peripheral.Computer]]
         end
 
         if self.unready_timer then
@@ -45,7 +56,7 @@ function subsystem:getIdentifyHandler()
     end
 end
 
-function subsystem:checkComputerOn()
+function Subsystem:checkComputerOn()
     if self.computer_peripheral == nil then
         return
     end
@@ -65,7 +76,8 @@ function subsystem:checkComputerOn()
     self.unready_timer = os.startTimer(10)
 end
 
-function subsystem:getTimerHandler()
+---@return function
+function Subsystem:getTimerHandler()
     return function(event_data)
         local _, timer_id = table.unpack(event_data)
         if timer_id ~= self.unready_timer then
@@ -73,7 +85,7 @@ function subsystem:getTimerHandler()
         end
 
         if self.ready then
-            os.queueEvent('subsystem_unready', self)
+            os.queueEvent('Subsystem_unready', self)
         end
 
         self.ready = false
@@ -81,4 +93,4 @@ function subsystem:getTimerHandler()
     end
 end
 
-return subsystem
+return Subsystem

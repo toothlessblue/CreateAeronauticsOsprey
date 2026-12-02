@@ -1,5 +1,5 @@
 return function (velocity_x, velocity_y, velocity_z, rotation_x, rotation_z)
-    rotation_x = -rotation_x
+    --rotation_x = -rotation_x
     rotation_z = -rotation_z
 
     -- 1. Rotate around the Z-axis (Roll)

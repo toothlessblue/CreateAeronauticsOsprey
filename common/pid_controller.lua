@@ -16,6 +16,8 @@ function PIDController.new(kp, ki, kd)
 
     new.error_steps = 3
 
+    new.input_rounding = nil
+
     return new
 end
 
@@ -24,6 +26,10 @@ function PIDController:setPoint(value)
 end
 
 function PIDController:tick(actual_value)
+    if self.input_rounding ~= nil then
+        actual_value = math.floor(actual_value * self.input_rounding) / self.input_rounding
+    end
+
     self.current_value = actual_value
     local v_error = self.set_point - actual_value
 

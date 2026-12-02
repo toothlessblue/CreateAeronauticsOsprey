@@ -1,4 +1,5 @@
 local rotateVelocity = require('../common/rotate_velocity')
+local qpi = math.pi / 4
 
 local function wrapPeripheralOrError(peripheral_id)
     local p = peripheral.wrap(peripheral_id)
@@ -8,6 +9,27 @@ local function wrapPeripheralOrError(peripheral_id)
     end
 
     return p
+end
+
+local function normalise(vector)
+    local magnitude = math.sqrt(vector[1] ^ 2 + vector[2] ^ 2 + vector[3] ^ 2)
+    return {
+        vector[1] / magnitude,
+        vector[2] / magnitude,
+        vector[3] / magnitude,
+    }
+end
+
+local function signedAngleToUp(v)
+    local angle = math.atan(v[2], v[1]) - (math.pi / 2)
+
+    if angle > math.pi then
+        angle = angle - 2 * math.pi
+    elseif angle <= -math.pi then
+        angle = angle + 2 * math.pi
+    end
+
+    return angle
 end
 
 return function(config)
@@ -20,8 +42,18 @@ return function(config)
     local obj -- split definition and assignment so functions can use each other
     obj = {
         gimbal = {
-            getAngles = function()
-                return gimbal_sensor.getAnglesRad()
+            getGravity = function()
+                return normalise(gimbal_sensor.getGravity())
+            end,
+            getPitch = function()
+                local gravity = obj.gimbal.getGravity()
+
+                return signedAngleToUp({ -gravity[1], -gravity[2] })
+            end,
+            getRoll = function()
+                local gravity = obj.gimbal.getGravity()
+
+                return signedAngleToUp({ -gravity[3], -gravity[2] })
             end,
             getRates = function()
                 return gimbal_sensor.getAngularRatesRad()

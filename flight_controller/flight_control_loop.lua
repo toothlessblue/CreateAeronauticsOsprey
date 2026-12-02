@@ -1,16 +1,22 @@
-local PIDController = require('../common/pid_controller')
+local PIDController = require('../common/pid')
 
-return function(config, rotorLeft, rotorRight, tailRotor, pid_graph, altitude_pid_controller, sensor_cluster)
-    local roll_pid_controller = PIDController.new(0.05, 0.0, 0.38)
-    roll_pid_controller.error_steps = 2
-    local pitch_pid_controller = PIDController.new(0.4, 0.008, 3.0)
-    local bearing_speed_pid_controller = PIDController.new(0.5, 0.1, 0.3)
+---@param subsystems SubsystemManager
+return function(subsystems, pid_graph, sensor_cluster)
+    local roll_pid = PIDController.new(0.15, 0.005, 0.4)
+    roll_pid.error_steps = 2
+    roll_pid.input_rounding = 1000
+    local pitch_pid = PIDController.new(0.4, 0.008, 3.0)
+    local bearing_speed_pid = PIDController.new(0.5, 0.1, 0.3)
+
     local velocity_x_pid = PIDController.new(0.2, 0.001, 0.05)
-
-    pitch_pid_controller:setPoint(-math.pi / 5)
-
-    local velocity_z_pid = PIDController.new(0.15, 0.001, 0.05)
+    local velocity_z_pid = PIDController.new(0.1, 0.001, 0.01)
     velocity_z_pid.error_steps = 10
+
+    local altitude_pid = PIDController.new(2.0, 0.07, 5.0)
+
+    local rotorLeft = subsystems:get('rotor-left')
+    local rotorRight = subsystems:get('rotor-right')
+    local tailRotor = subsystems:get('tail-rotor')
 
     local graph_data = pid_graph.data
 
@@ -42,32 +48,33 @@ return function(config, rotorLeft, rotorRight, tailRotor, pid_graph, altitude_pi
             sleep(0.2)
 
             local current_speed = table.pack(sensor_cluster.velocity.getRotated())
-            local current_angles = sensor_cluster.gimbal.getAngles()
+            local pitch = sensor_cluster.gimbal.getPitch()
+            local roll = sensor_cluster.gimbal.getRoll()
             local angular_speed = sensor_cluster.gimbal.getRates()
             local current_altitude = sensor_cluster.altitude.getHeight()
 
-            altitude_pid_controller:tick(current_altitude)
-            pitch_pid_controller:tick(current_angles[2])
-            bearing_speed_pid_controller:tick(angular_speed[2])
+            altitude_pid:tick(current_altitude)
+            pitch_pid:tick(pitch)
+            bearing_speed_pid:tick(angular_speed[2])
             velocity_x_pid:tick(current_speed[1])
             velocity_z_pid:tick(current_speed[3])
             local velocity_z_control = math.clamp(-0.2, 0.2, velocity_z_pid:getOutput() * 0.3)
 
-            local p, i, d = roll_pid_controller:tick(current_angles[1] - velocity_z_control)
+            local p, i, d = roll_pid:tick(roll - velocity_z_control)
 
-            putPidIntoGraph(p, i, d, roll_pid_controller)
+            putPidIntoGraph(p, i, d, roll_pid)
 
-            local yaw_speed_control = math.clamp(-1.0, 1.0, bearing_speed_pid_controller:getOutput() * 0.8)
+            local yaw_speed_control = math.clamp(-1.0, 1.0, bearing_speed_pid:getOutput() * 0.8)
             local velocity_x_control = math.clamp(-0.3, 0.3, velocity_x_pid:getOutput() * 0.3)
 
-            local rotor_target_angle = current_angles[2]
+            local rotor_target_angle = pitch
 
             rotorLeft:setTargetAngle(rotor_target_angle - yaw_speed_control - velocity_x_control)
             rotorRight:setTargetAngle(rotor_target_angle + yaw_speed_control - velocity_x_control)
 
-            local roll_control = (roll_pid_controller:getOutput() * 0.2)
-            local pitch_control = (pitch_pid_controller:getOutput() * 0.8)
-            local altitude_control = math.clamp(0, 0.8, altitude_pid_controller:getOutput() / 200)
+            local roll_control = (roll_pid:getOutput() * 0.2)
+            local pitch_control = (pitch_pid:getOutput() * 0.8)
+            local altitude_control = math.clamp(0, 0.8, altitude_pid:getOutput() / 200)
 
             rotorLeft:setPropellerSpeed(altitude_control + -roll_control)
             rotorRight:setPropellerSpeed(altitude_control + roll_control)

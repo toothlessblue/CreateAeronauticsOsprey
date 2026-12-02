@@ -1,8 +1,6 @@
-local table_join = require('../common/table_join')
 local modem_message_event_handler = require('../common/modem_message_event_handler')
 
-
-return function(subsystem_manager, altitude_pid)
+return function(subsystem_manager)
     return {
         modem_message = {modem_message_event_handler({
             identify = subsystem_manager:getIdentifyReplyHandlers(),
@@ -21,11 +19,5 @@ return function(subsystem_manager, altitude_pid)
 
             print('Subsystem readied ', subsystem.id)
         end,
-
-        monitor_touch = function(event_data)
-            local _, _, _, y = table.unpack(event_data)
-
-            altitude_pid:setPoint(y)
-        end
     }
 end

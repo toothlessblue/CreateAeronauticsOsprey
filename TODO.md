@@ -22,12 +22,9 @@ it definitely could've been done better. But it works, it periodically checks th
 to turn them back on if it detects they're off
 
 - [x] begin implementing flight controls
-    - [ ] the flight control outputs are fucked up at extreme angles (aircraft at 90deg), needs debugging and fixing
+    - [x] the flight control outputs are fucked up at extreme angles (aircraft at 90deg), needs debugging and fixing
         - check what the roll input does when aircraft facing downward
-
-        ###FOR TOMORROW ME### - do this next
         - probably caused by getAngles being unreliable at +/- 90deg, figure out how it works and replace with getGravity()
-
 
     - [x] implement PID controllers
     - [ ] pilot mode switching 
