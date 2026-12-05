@@ -1,7 +1,7 @@
 local FlightMode = require('flight_modes.flight_mode')
 local PIDController = require('../common/pid_controller')
 
----@class FlightModeHover
+---@class FlightModeHover: FlightMode
 ---@field roll_pid PIDController
 ---@field pitch_pid PIDController
 ---@field bearing_speed_pid PIDController
@@ -40,21 +40,7 @@ function FlightModeHover.new(subsystem_manager, input_manager, sensor_cluster)
     return self
 end
 
-function FlightModeHover:tick()
-    FlightMode.tick(self)
-
-    -- TODO move this somewhere else, as the winch is completely seperate from any flight modes
-    --      although, it should throw warnings if it's in use and try to change to an incompatible mode
-    --      i.e., plane, auto_land, off, taxi
-
-    if self.input_manager:isKeyPressed(keys.y) then
-        
-    elseif self.input_manager:isKeyPressed(keys.h) then
-
-    end
-
-    -- END ABOVE NOTE
-
+function FlightModeHover:inputTick()
     if self.input_manager:isKeyPressed(keys.t) then
         self.altitude_pid:setPoint(self.altitude_pid.set_point + 1)
     elseif self.input_manager:isKeyPressed(keys.g) then
@@ -84,7 +70,9 @@ function FlightModeHover:tick()
     else
         self.velocity_z_pid:setPoint(0.0)
     end
+end
 
+function FlightModeHover:hoverTick()
     local current_speed = table.pack(self.sensor_cluster.velocity.getRotated())
     local pitch = self.sensor_cluster.gimbal.getPitch()
     local roll = self.sensor_cluster.gimbal.getRoll()
@@ -107,7 +95,7 @@ function FlightModeHover:tick()
 
     local roll_control = (self.roll_pid:getOutput() * 0.5)
     local pitch_control = (self.pitch_pid:getOutput() * 0.8)
-    local altitude_control = math.clamp(0, 0.8, self.altitude_pid:getOutput() / 200)
+    local altitude_control = math.clamp(0, 0.9, self.altitude_pid:getOutput() / 200)
 
     self.rotor_left:setTargetAngle(rotor_target_angle - yaw_speed_control - velocity_x_control)
     self.rotor_right:setTargetAngle(rotor_target_angle + yaw_speed_control - velocity_x_control)
@@ -115,6 +103,13 @@ function FlightModeHover:tick()
     self.rotor_left:setPropellerSpeed(altitude_control + -roll_control)
     self.rotor_right:setPropellerSpeed(altitude_control + roll_control)
     self.tail_rotor:setPropellerSpeed(-pitch_control)
+end
+
+function FlightModeHover:tick()
+    FlightMode.tick(self)
+
+    self:inputTick()
+    self:hoverTick()
 end
 
 return FlightModeHover

@@ -15,13 +15,6 @@ if not fs.exists(constants.config_filepath) then
         config,
         1,
         'optical_sensor',
-        'forward_optical_sensor_name',
-        'front facing optical sensor'
-    )
-    setup_helper.getNPeripheralsOfType(
-        config,
-        1,
-        'optical_sensor',
         'down_optical_sensor_name',
         'down facing optical sensor'
     )

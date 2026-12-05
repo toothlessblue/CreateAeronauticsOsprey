@@ -38,6 +38,7 @@ return function(config)
     local velocity_sensor_y = wrapPeripheralOrError(config['velocity_sensor_y_name'])
     local velocity_sensor_z = wrapPeripheralOrError(config['velocity_sensor_z_name'])
     local altitude_sensor = wrapPeripheralOrError(config['altitude_sensor_name'])
+    local optical_sensor_y = wrapPeripheralOrError(config['down_optical_sensor_name'])
 
     local obj -- split definition and assignment so functions can use each other
     obj = {
@@ -74,6 +75,15 @@ return function(config)
                 return altitude_sensor.getHeight()
             end,
         },
+        proximity = {
+            getY = function()
+                if not optical_sensor_y.hasHit() then
+                    return nil
+                end
+
+                return optical_sensor_y.getDistance()
+            end,
+        }
     }
 
     return obj

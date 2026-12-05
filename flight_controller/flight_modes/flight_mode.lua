@@ -20,4 +20,8 @@ end
 
 function FlightMode:tick() end
 
+function FlightMode:onActivate() end
+
+function FlightMode:onDeactivate() end
+
 return FlightMode
