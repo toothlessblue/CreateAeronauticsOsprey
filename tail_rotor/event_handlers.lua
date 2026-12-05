@@ -1,3 +1,6 @@
+---@param config table
+---@param rotor any
+---@param modem ccTweaked.peripheral.WiredModem
 return function(config, rotor, modem)
     local payload_handlers = {
         marco = function(_, replyChannel)

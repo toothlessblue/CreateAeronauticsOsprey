@@ -1,5 +1,6 @@
 local subsystem_class = require('subsystem')
 
+---@class RotorSubsystem
 local rotor_subsystem = {}
 rotor_subsystem.__index = rotor_subsystem
 setmetatable(rotor_subsystem, subsystem_class)

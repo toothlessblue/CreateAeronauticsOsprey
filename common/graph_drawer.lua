@@ -43,7 +43,7 @@ local function drawDataSet(self, set, min_y, max_y)
     for k = math.max(1, #set.data - self.monitor_width), #set.data, 1 do
         x = x + 1
         local v = set.data[k]
-        local y = math.ceil(remap(min_y, max_y, 0, self.monitor_height, v))
+        local y = math.ceil(remap(min_y, max_y, self.monitor_height, 0, v))
         term.setPixel(x, y, color)
     end
 end
