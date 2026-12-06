@@ -15,8 +15,8 @@ local PIDController = require('../common/pid_controller')
 local FlightModeHover = {}
 FlightModeHover.__index = FlightModeHover
 
-function FlightModeHover.new(subsystem_manager, input_manager, sensor_cluster)
-    local self = setmetatable(FlightMode.new(subsystem_manager, input_manager, sensor_cluster), FlightModeHover)
+function FlightModeHover.new(subsystem_manager, sensor_cluster)
+    local self = setmetatable(FlightMode.new(subsystem_manager, sensor_cluster), FlightModeHover)
 
     self.roll_pid = PIDController.new(0.03, 0.001, 0.07)
     self.roll_pid.error_steps = 3
@@ -40,32 +40,33 @@ function FlightModeHover.new(subsystem_manager, input_manager, sensor_cluster)
     return self
 end
 
-function FlightModeHover:inputTick()
-    if self.input_manager:isKeyPressed(keys.t) then
+---@param input_consumer InputConsumer
+function FlightModeHover:inputTick(input_consumer)
+    if input_consumer:isKeyPressed(keys.t) then
         self.altitude_pid:setPoint(self.altitude_pid.set_point + 1)
-    elseif self.input_manager:isKeyPressed(keys.g) then
+    elseif input_consumer:isKeyPressed(keys.g) then
         self.altitude_pid:setPoint(self.altitude_pid.set_point - 1)
     end
 
-    if self.input_manager:isKeyPressed(keys.w) then
+    if input_consumer:isKeyPressed(keys.w) then
         self.velocity_x_pid:setPoint(-30.0)
-    elseif self.input_manager:isKeyPressed(keys.s) then
+    elseif input_consumer:isKeyPressed(keys.s) then
         self.velocity_x_pid:setPoint(30.0)
     else
         self.velocity_x_pid:setPoint(0.0)
     end
 
-    if self.input_manager:isKeyPressed(keys.e) then
+    if input_consumer:isKeyPressed(keys.e) then
         self.bearing_speed_pid:setPoint(-0.15)
-    elseif self.input_manager:isKeyPressed(keys.q) then
+    elseif input_consumer:isKeyPressed(keys.q) then
         self.bearing_speed_pid:setPoint(0.15)
     else
         self.bearing_speed_pid:setPoint(0.0)
     end
 
-    if self.input_manager:isKeyPressed(keys.d) then
+    if input_consumer:isKeyPressed(keys.d) then
         self.velocity_z_pid:setPoint(-15)
-    elseif self.input_manager:isKeyPressed(keys.a) then
+    elseif input_consumer:isKeyPressed(keys.a) then
         self.velocity_z_pid:setPoint(15)
     else
         self.velocity_z_pid:setPoint(0.0)
@@ -105,10 +106,10 @@ function FlightModeHover:hoverTick()
     self.tail_rotor:setPropellerSpeed(-pitch_control)
 end
 
-function FlightModeHover:tick()
-    FlightMode.tick(self)
+function FlightModeHover:tick(input_consumer)
+    FlightMode.tick(self, input_consumer)
 
-    self:inputTick()
+    self:inputTick(input_consumer)
     self:hoverTick()
 end
 

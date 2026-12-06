@@ -7,6 +7,7 @@ local RotorSubsystem = require('rotor_subsystem')
 local TailRotorSubsystem = require('tail_rotor_subsystem')
 local WinchSubsystem = require('winch_subsystem')
 local InputManager = require('input_manager')
+local InputConsumer = require('input_consumer')
 
 local config = require('setup')
 local sensor_cluster = require('sensor_cluster')(config)
@@ -31,10 +32,11 @@ subsystem_manager:addSubsystem(tailRotor)
 subsystem_manager:addSubsystem(winch)
 
 local input_manager = InputManager.new()
+local flight_input_consumer = InputConsumer.new(input_manager)
 
 local event_handlers = require('event_handlers')(subsystem_manager, input_manager)
 
-local flight_control_loop = require('flight_control_loop')(subsystem_manager, sensor_cluster, input_manager)
+local flight_control_loop = require('flight_control_loop')(subsystem_manager, sensor_cluster, flight_input_consumer)
 
 parallel.waitForAll(
     subsystem_manager:managementLoop(),

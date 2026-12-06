@@ -1,15 +1,21 @@
----@class UIMain
+local InputConsumer = require('input_consumer')
+
+---@class UIMain: InputConsumer
 ---@field monitor_id string
 ---@field monitor ccTweaked.peripheral.Monitor
+---@field elements UIElement[]
+---@field focused UIElement
 local UIMain = {}
 UIMain.__index = UIMain
 
 ---@param monitor_id string
-function UIMain.new(monitor_id)
-    local self = setmetatable({}, UIMain)
+function UIMain.new(monitor_id, input_manager)
+    local self = setmetatable(InputConsumer.new(input_manager), UIMain)
 
     self.monitor_id = monitor_id
     self.monitor = peripheral.wrap(monitor_id) --[[@as ccTweaked.peripheral.Monitor]]
+    self.elements = {}
+    self.focused = nil
 
     return self
 end
@@ -17,7 +23,13 @@ end
 ---@param x number
 ---@param y number
 function UIMain:onTouch(x, y)
-
+    for i = #self.elements, 1, -1 do
+        local element = self.elements[i]
+        if element:isWithinBounds(x, y) then
+            element:onTouch()
+            return -- only touch the topmost element
+        end
+    end
 end
 
 function UIMain:getTouchEventHandler()
@@ -33,3 +45,25 @@ function UIMain:getTouchEventHandler()
         me:onTouch(x, y)
     end
 end
+
+function UIMain:draw()
+    term.clear()
+end
+
+function UIMain:onKey(keycode)
+    InputConsumer.onKey(self, keycode)
+
+    if self.focused ~= nil then
+        self.focused:onKey(keycode)
+    end
+end
+
+function UIMain:onKeyUp(keycode)
+    InputConsumer.onKeyUp(self, keycode)
+
+    if self.focused ~= nil then
+        self.focused:onKeyUp(keycode)
+    end
+end
+
+return UIMain

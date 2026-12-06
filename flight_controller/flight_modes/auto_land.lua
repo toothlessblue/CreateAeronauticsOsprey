@@ -5,8 +5,8 @@ local FlightModeHover = require('flight_modes.hover')
 local FlightModeAutoLand = {}
 FlightModeAutoLand.__index = FlightModeAutoLand
 
-function FlightModeAutoLand.new(subsystem_manager, input_manager, sensor_cluster)
-    local parent = FlightModeHover.new(subsystem_manager, input_manager, sensor_cluster)
+function FlightModeAutoLand.new(subsystem_manager, sensor_cluster)
+    local parent = FlightModeHover.new(subsystem_manager, sensor_cluster)
     local self = setmetatable(parent, FlightModeAutoLand)
 
     return self
@@ -17,8 +17,9 @@ function FlightModeAutoLand:onActivate()
     self.altitude_pid.setPoint(self.sensor_cluster.altitude.getHeight())
 end
 
-function FlightModeAutoLand:tick()
-    FlightMode.tick(self)
+---@param input_consumer InputConsumer
+function FlightModeAutoLand:tick(input_consumer)
+    FlightMode.tick(self, input_consumer)
 
     self:hoverTick()
 
