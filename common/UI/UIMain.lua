@@ -48,6 +48,10 @@ end
 
 function UIMain:draw()
     term.clear()
+
+    for i = 1,#self.elements do
+        self.elements[i]:draw()
+    end
 end
 
 function UIMain:onKey(keycode)

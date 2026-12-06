@@ -4,6 +4,7 @@
 ---@field width number
 ---@field height number
 ---@field ui_main UIMain
+---@field on_touch_callbacks function[]
 local UIElement = {}
 UIElement.__index = UIElement
 
@@ -21,12 +22,18 @@ function UIElement.new(ui_main, x, y, width, height)
     self.width = width
     self.height = height
 
+    self.on_touch_callbacks = {}
+
     return self
 end
 
 function UIElement:draw() end
 
-function UIElement:onTouch() end
+function UIElement:onTouch()
+    for i = 1, #self.on_touch_callbacks do
+        self.on_touch_callbacks[i]()
+    end
+end
 
 ---@param keycode number
 function UIElement:onKey(keycode) end
