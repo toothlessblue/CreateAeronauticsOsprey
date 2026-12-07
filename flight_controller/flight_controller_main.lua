@@ -32,7 +32,10 @@ subsystem_manager:addSubsystem(tailRotor)
 subsystem_manager:addSubsystem(winch)
 
 local input_manager = InputManager.new()
+
 local flight_input_consumer = InputConsumer.new(input_manager)
+input_manager:setDefaultConsumer(flight_input_consumer)
+flight_input_consumer:activateInput()
 
 local event_handlers = require('event_handlers')(subsystem_manager, input_manager)
 

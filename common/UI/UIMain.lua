@@ -7,15 +7,19 @@ local InputConsumer = require('input_consumer')
 ---@field focused UIElement
 local UIMain = {}
 UIMain.__index = UIMain
+setmetatable(UIMain, InputConsumer)
 
 ---@param monitor_id string
 function UIMain.new(monitor_id, input_manager)
-    local self = setmetatable(InputConsumer.new(input_manager), UIMain)
+    local parent = InputConsumer.new(input_manager)
+    local self = setmetatable(parent, UIMain)
 
     self.monitor_id = monitor_id
     self.monitor = peripheral.wrap(monitor_id) --[[@as ccTweaked.peripheral.Monitor]]
     self.elements = {}
     self.focused = nil
+
+    self.monitor.setTextScale(1)
 
     return self
 end
@@ -30,6 +34,16 @@ function UIMain:onTouch(x, y)
             return -- only touch the topmost element
         end
     end
+end
+
+function UIMain:setFocused(element)
+    if self.focused ~= nil then
+        self.focused:onFocus(false)
+    end
+
+    self.focused = element
+
+    element:onFocus(true)
 end
 
 function UIMain:getTouchEventHandler()
@@ -47,7 +61,7 @@ function UIMain:getTouchEventHandler()
 end
 
 function UIMain:draw()
-    term.clear()
+    self.monitor.clear()
 
     for i = 1,#self.elements do
         self.elements[i]:draw()

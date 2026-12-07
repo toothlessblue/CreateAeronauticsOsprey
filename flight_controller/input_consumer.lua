@@ -3,7 +3,7 @@
 local InputConsumer = {}
 InputConsumer.__index = InputConsumer
 
----@param InputManager InputManager
+---@param input_manager InputManager
 function InputConsumer.new(input_manager)
     local self = setmetatable({}, InputConsumer)
 
@@ -30,7 +30,7 @@ function InputConsumer:isActive()
     return self.input_manager.consumer == self
 end
 
-function InputConsumer:activate()
+function InputConsumer:activateInput()
     self.input_manager:setConsumer(self)
 end
 

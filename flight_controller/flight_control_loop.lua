@@ -1,4 +1,3 @@
-local InputConsumer = require('input_consumer')
 local FlightModeHover = require('flight_modes.hover')
 
 ---@param subsystem_manager SubsystemManager
@@ -6,7 +5,6 @@ local FlightModeHover = require('flight_modes.hover')
 ---@param input_consumer InputConsumer
 return function(subsystem_manager, sensor_cluster, input_consumer)
     local hover_loop = FlightModeHover.new(subsystem_manager, sensor_cluster)
-
 
     return function()
         while true do

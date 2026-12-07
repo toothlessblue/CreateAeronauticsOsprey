@@ -1,4 +1,4 @@
-local UIElement = require('UI.UIElement')
+local UIElement = require('../common/UI/UIElement')
 
 ---@class UITextElement: UIElement
 ---@field background ccTweaked.colors.color
@@ -7,9 +7,11 @@ local UIElement = require('UI.UIElement')
 ---@field window ccTweaked.Window
 local UITextElement = {}
 UITextElement.__index = UITextElement
+setmetatable(UITextElement, UIElement)
 
 function UITextElement.new(ui_main, x, y, width, height)
-    local self = setmetatable(UIElement.new(ui_main, x, y, width, height), UITextElement)
+    local parent = UIElement.new(ui_main, x, y, width, height)
+    local self = setmetatable(parent, UITextElement)
 
     self.background = colors.black
     self.foreground = colors.white
@@ -27,11 +29,12 @@ end
 function UITextElement:draw()
     UIElement.draw(self)
 
-    self.window.setBackgroundColor(colors.black)
-    self.window.clear()
     self.window.setBackgroundColor(self.background)
+    self.window.clear()
+    self.window.setCursorPos(1, 1)
     self.window.setTextColor(self.foreground)
     self.window.write(self.text)
 end
+
 
 return UITextElement
