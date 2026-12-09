@@ -14,9 +14,11 @@ local PIDController = require('../common/pid_controller')
 ---@field tail_rotor TailRotorSubsystem
 local FlightModeHover = {}
 FlightModeHover.__index = FlightModeHover
+setmetatable(FlightModeHover, FlightMode)
 
 function FlightModeHover.new(subsystem_manager, sensor_cluster)
-    local self = setmetatable(FlightMode.new(subsystem_manager, sensor_cluster), FlightModeHover)
+    local parent = FlightMode.new(subsystem_manager, sensor_cluster)
+    local self = setmetatable(parent, FlightModeHover)
 
     self.roll_pid = PIDController.new(0.03, 0.001, 0.07)
     self.roll_pid.error_steps = 3

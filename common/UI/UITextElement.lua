@@ -9,6 +9,11 @@ local UITextElement = {}
 UITextElement.__index = UITextElement
 setmetatable(UITextElement, UIElement)
 
+---@param ui_main UIMain
+---@param x number
+---@param y number
+---@param width number
+---@param height number
 function UITextElement.new(ui_main, x, y, width, height)
     local parent = UIElement.new(ui_main, x, y, width, height)
     local self = setmetatable(parent, UITextElement)
@@ -29,12 +34,15 @@ end
 function UITextElement:draw()
     UIElement.draw(self)
 
+    if not self.visible then
+        return
+    end
+
     self.window.setBackgroundColor(self.background)
     self.window.clear()
     self.window.setCursorPos(1, 1)
     self.window.setTextColor(self.foreground)
     self.window.write(self.text)
 end
-
 
 return UITextElement

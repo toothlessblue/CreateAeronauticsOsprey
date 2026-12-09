@@ -4,6 +4,7 @@ local FlightModeHover = require('flight_modes.hover')
 ---@class FlightModeAutoLand: FlightModeHover
 local FlightModeAutoLand = {}
 FlightModeAutoLand.__index = FlightModeAutoLand
+setmetatable(FlightModeHover, FlightModeHover)
 
 function FlightModeAutoLand.new(subsystem_manager, sensor_cluster)
     local parent = FlightModeHover.new(subsystem_manager, sensor_cluster)

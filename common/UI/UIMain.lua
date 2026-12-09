@@ -10,6 +10,8 @@ UIMain.__index = UIMain
 setmetatable(UIMain, InputConsumer)
 
 ---@param monitor_id string
+---@param input_manager InputManager
+---@return UIMain
 function UIMain.new(monitor_id, input_manager)
     local parent = InputConsumer.new(input_manager)
     local self = setmetatable(parent, UIMain)
@@ -20,8 +22,9 @@ function UIMain.new(monitor_id, input_manager)
     self.focused = nil
 
     self.monitor.setTextScale(1)
+    self.monitor.clear()
 
-    return self
+    return self --[[@as UIMain]]
 end
 
 ---@param x number
@@ -82,6 +85,10 @@ function UIMain:onKeyUp(keycode)
     if self.focused ~= nil then
         self.focused:onKeyUp(keycode)
     end
+end
+
+function UIMain:addElement(element)
+    table.insert(self.elements, element)
 end
 
 return UIMain

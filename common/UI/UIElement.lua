@@ -1,11 +1,14 @@
+local CallbackList = require('../common/callback_list')
+
 ---@class UIElement
 ---@field x number
 ---@field y number
 ---@field width number
 ---@field height number
 ---@field ui_main UIMain
----@field on_touch_callbacks function[]
+---@field on_touch_callbacks CallbackList
 ---@field has_focus boolean
+---@field visible boolean
 local UIElement = {}
 UIElement.__index = UIElement
 
@@ -22,10 +25,9 @@ function UIElement.new(ui_main, x, y, width, height)
     self.y = y
     self.width = width
     self.height = height
-
-    self.on_touch_callbacks = {}
-
+    self.on_touch_callbacks = CallbackList.new()
     self.has_focus = false
+    self.visible = true
 
     return self
 end
@@ -33,9 +35,7 @@ end
 function UIElement:draw() end
 
 function UIElement:onTouch()
-    for i = 1, #self.on_touch_callbacks do
-        self.on_touch_callbacks[i]()
-    end
+    self.on_touch_callbacks:emit()
 end
 
 ---@param keycode number

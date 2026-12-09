@@ -29,7 +29,7 @@ requires to work.
           stop using emdashes.
         - Provides the following additional functions to aeronautics peripherals:
             - navigation_table.getBearing()
-            - analog_transmittion.setSignal()
+            - analog_transmission.setSignal()
             - rope_winch.getLength()
                 - Simulated provides no peripheral for rope_winch :(
             - velocity_sensor.getAxis()

@@ -2,7 +2,8 @@ local modem_message_event_handler = require('../common/modem_message_event_handl
 
 ---@param subsystem_manager SubsystemManager
 ---@param input_manager InputManager
-return function(subsystem_manager, input_manager)
+---@param ui_main UIMain
+return function(subsystem_manager, input_manager, ui_main)
     return {
         modem_message = {modem_message_event_handler({
             identify = subsystem_manager:getIdentifyReplyHandlers(),
@@ -22,6 +23,7 @@ return function(subsystem_manager, input_manager)
             print('Subsystem readied ', subsystem.id)
         end,
 
+        monitor_touch = ui_main:getTouchEventHandler(),
         key = input_manager:getKeyEventHandler(),
         key_up = input_manager:getKeyUpEventHandler()
     }

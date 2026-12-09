@@ -46,6 +46,10 @@ end
 function UITextInputElement:draw()
     UIElement.draw(self)
 
+    if not self.visible then
+        return
+    end
+
     self.window.setBackgroundColor(self.has_focus and self.focused_background or self.background)
     self.window.clear()
     self.window.setCursorPos(1, 1)
