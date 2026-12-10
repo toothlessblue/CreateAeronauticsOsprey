@@ -1,22 +1,28 @@
-local subsystem_class = require('subsystem')
+local Subsystem = require('subsystem')
 
 ---@class RotorSubsystem
-local rotor_subsystem = {}
-rotor_subsystem.__index = rotor_subsystem
-setmetatable(rotor_subsystem, subsystem_class)
+---@field last_target_angle number
+---@field last_propeller_speed number
+local RotorSubsystem = {}
+RotorSubsystem.__index = RotorSubsystem
+setmetatable(RotorSubsystem, Subsystem)
 
-function rotor_subsystem.new(config, modem, id, criticality)
-    local self = subsystem_class.new(config, modem, id, criticality)
-    setmetatable(self, rotor_subsystem)
+function RotorSubsystem.new(config, modem, id, criticality)
+    local parent = Subsystem.new(config, modem, id, criticality)
+    local self = setmetatable(parent, RotorSubsystem)
+
+    self.last_target_angle = 0
+    self.last_propeller_speed = 0
 
     return self
 end
 
-function rotor_subsystem:setTargetAngle(target)
+function RotorSubsystem:setTargetAngle(target)
     if self.modem_channel == nil then
         return
     end
 
+    self.last_target_angle = target
     if self.ready and self.modem_channel then
         self.modem.transmit(self.modem_channel, self.config.unique_modem_channel, {
             call = 'setTargetAngle',
@@ -25,15 +31,16 @@ function rotor_subsystem:setTargetAngle(target)
     end
 end
 
-function rotor_subsystem:setPropellerSpeed(speed)
+function RotorSubsystem:setPropellerSpeed(speed)
     if self.modem_channel == nil then
         return
     end
 
+    self.last_propeller_speed = speed
     self.modem.transmit(self.modem_channel, self.config.unique_modem_channel, {
         call = 'setPropellerSpeed',
         speed = speed,
     })
 end
 
-return rotor_subsystem
+return RotorSubsystem

@@ -123,4 +123,8 @@ function FlightModeHover:setTargetASL(asl)
     self.altitude_pid:setPoint(asl)
 end
 
+function FlightModeHover:onActivate() end
+
+function FlightModeHover:onDeactivate() end
+
 return FlightModeHover

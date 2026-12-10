@@ -114,13 +114,10 @@ lbl_fm_plane = UITextElement.new(ui_main, 7, 1, 2, 1)
 lbl_fm_plane.text = 'Pl'
 lbl_fm_plane.background = colors.red
 lbl_fm_plane.on_touch_callbacks:add(function()
-    if true then
-        warn('Plane not implemented')
-        return
-    end
     allLabelsRed()
     lbl_fm_plane.background = colors.green
     flight_controller:setFlightMode(flight_mode_plane)
+    flight_mode_plane:setTargetASL(sensor_cluster.altitude.getASL())
     ui_main:draw()
 end)
 

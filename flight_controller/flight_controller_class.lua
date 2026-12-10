@@ -23,7 +23,11 @@ function FlightController.new(subsystem_manager, sensor_cluster, input_consumer)
 end
 
 function FlightController:setFlightMode(flight_mode)
+    if self.flight_mode ~= nil then
+        self.flight_mode:onDeactivate()
+    end
     self.flight_mode = flight_mode
+    self.flight_mode:onActivate()
 end
 
 function FlightController:getControlLoop()
