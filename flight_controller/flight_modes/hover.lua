@@ -30,7 +30,7 @@ function FlightModeHover.new(subsystem_manager, sensor_cluster)
     self.velocity_z_pid = PIDController.new(0.07, 0.001, 0.01)
     self.velocity_z_pid.error_steps = 10
 
-    self.altitude_pid = PIDController.new(2.0, 0.07, 5.0)
+    self.altitude_pid = PIDController.new(2.0, 0.05, 10.0)
     self.altitude_pid.maximum_fi = 200
     self.altitude_pid.minimum_fi = 0
     self.altitude_pid:setPoint(self.sensor_cluster.altitude.getASL())
@@ -59,9 +59,9 @@ function FlightModeHover:inputTick(input_consumer)
     end
 
     if input_consumer:isKeyPressed(keys.e) then
-        self.bearing_speed_pid:setPoint(-0.15)
+        self.bearing_speed_pid:setPoint(-0.3)
     elseif input_consumer:isKeyPressed(keys.q) then
-        self.bearing_speed_pid:setPoint(0.15)
+        self.bearing_speed_pid:setPoint(0.3)
     else
         self.bearing_speed_pid:setPoint(0.0)
     end

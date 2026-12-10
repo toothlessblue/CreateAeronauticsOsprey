@@ -1,6 +1,6 @@
 local Subsystem = require('subsystem')
 
----@class RotorSubsystem
+---@class RotorSubsystem: Subsystem
 ---@field last_target_angle number
 ---@field last_propeller_speed number
 local RotorSubsystem = {}

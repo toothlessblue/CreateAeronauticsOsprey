@@ -136,7 +136,6 @@ lbl_fm_auto_land.on_touch_callbacks:add(function()
 end)
 
 ---- Altitude input
-
 local input_asl_background, lbl_input_asl_prompt, lbl_input_asl_close, input_asl
 
 input_asl_background = UITextElement.new(ui_main, 1, 1, 29, 5)
@@ -180,8 +179,7 @@ input_asl.visible = false
 lbl_input_asl_close.visible = false
 
 ---- Stat readouts
-
-local lbl_altitude_asl = UITextElement.new(ui_main, 12, 1, 14, 1)
+local lbl_altitude_asl = UITextElement.new(ui_main, 12, 1, 18, 1)
 lbl_altitude_asl.background = colors.gray
 lbl_altitude_asl.text = 'ASL: 0'
 
@@ -194,14 +192,19 @@ lbl_altitude_asl.on_touch_callbacks:add(function()
     ui_main:draw()
 end)
 
-local lbl_altitude_agl = UITextElement.new(ui_main, 12, 2, 14, 1)
+local lbl_altitude_agl = UITextElement.new(ui_main, 12, 2, 18, 1)
 lbl_altitude_agl.background = colors.gray
 lbl_altitude_agl.text = 'AGL: n/a'
 
-local lbl_speed = UITextElement.new(ui_main, 12, 3, 14, 1)
+local lbl_speed = UITextElement.new(ui_main, 12, 3, 18, 1)
 lbl_speed.background = colors.gray
 lbl_speed.text = 'Vel: 0m/s'
 
+local lbl_fuel = UITextElement.new(ui_main, 12, 4, 18, 1)
+lbl_fuel.background = colors.gray
+lbl_fuel.text = 'Fuel: 0m'
+
+---- Final UI setup
 ui_main:addElement(lbl_fm_off)
 ui_main:addElement(lbl_fm_taxi)
 ui_main:addElement(lbl_fm_hover)
@@ -210,6 +213,7 @@ ui_main:addElement(lbl_fm_auto_land)
 ui_main:addElement(lbl_altitude_asl)
 ui_main:addElement(lbl_altitude_agl)
 ui_main:addElement(lbl_speed)
+ui_main:addElement(lbl_fuel)
 ui_main:addElement(input_asl_background)
 ui_main:addElement(input_asl)
 ui_main:addElement(lbl_input_asl_prompt)
@@ -222,6 +226,8 @@ local function uiUpdateLoop()
         local target_asl = flight_controller.flight_mode:getTargetASL()
         local agl = sensor_cluster.altitude.getAGL()
         local speed = sensor_cluster.velocity.getSpeed()
+        local fuel_time = sensor_cluster.fuel.getTimeString()
+        local fuel_percent = string.format('%.3f%%', sensor_cluster.fuel.getPercent() * 100)
 
         if agl == nil then
             lbl_altitude_agl.text = string.format('AGL: >62m', agl)
@@ -237,9 +243,16 @@ local function uiUpdateLoop()
 
         lbl_speed.text = string.format('Vel: %.1fm/s', speed)
 
+        -- Switch between fuel time / percent every 5 seconds
+        if math.fmod(math.floor(os.clock() / 5), 2) == 0 then
+            lbl_fuel.text = string.format('Fue: %s', fuel_time)
+        else
+            lbl_fuel.text = string.format('Fue: %s', fuel_percent)
+        end
+
         ui_main:draw()
 
-        sleep(0.5)
+        sleep(0.2)
     end
 end
 

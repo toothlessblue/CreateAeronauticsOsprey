@@ -1,5 +1,5 @@
 local rotateVelocity = require('../common/rotate_velocity')
-local qpi = math.pi / 4
+local constants = require('constants')
 
 local function wrapPeripheralOrError(peripheral_id)
     local p = peripheral.wrap(peripheral_id)
@@ -39,6 +39,7 @@ return function(config)
     local velocity_sensor_z = wrapPeripheralOrError(config['velocity_sensor_z_name'])
     local altitude_sensor = wrapPeripheralOrError(config['altitude_sensor_name'])
     local optical_sensor_y = wrapPeripheralOrError(config['down_optical_sensor_name'])
+    local fluid_tank = wrapPeripheralOrError(config['fluid_tank_name'])
 
     local obj -- split definition and assignment so functions can use each other
     obj = {
@@ -89,6 +90,33 @@ return function(config)
                 return optical_sensor_y.getDistance() - 2
             end
         },
+        fuel = {
+            getMbMax = function()
+                return fluid_tank.info().capacity
+            end,
+            getMbCurrent = function()
+                return fluid_tank.info().fluid.count
+            end,
+            getPercent = function()
+                return obj.fuel.getMbCurrent() / obj.fuel.getMbMax()
+            end,
+            getTimeString = function()
+                local seconds_remaining = obj.fuel.getMbCurrent() / constants.fuel_consumption_mbps
+                local minutes_remaining = seconds_remaining / 60
+                local hours_remaining = minutes_remaining / 60
+
+                if seconds_remaining < 60 then
+                    return string.format('%02ds', seconds_remaining)
+                elseif minutes_remaining < 60 then
+                    local seconds = math.fmod(seconds_remaining, 60)
+                    return string.format('%02d:%02d', minutes_remaining, seconds)
+                else
+                    local minutes = math.fmod(minutes_remaining, 60)
+                    local seconds = math.fmod(seconds_remaining, 60)
+                    return string.format('%02d:%02d:%02d', hours_remaining, minutes, seconds)
+                end
+            end,
+        }
     }
 
     return obj
