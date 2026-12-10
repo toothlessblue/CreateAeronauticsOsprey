@@ -1,4 +1,5 @@
 local UIElement = require('../common/UI/UIElement')
+local CallbackList = require('../common/callback_list')
 local keycodeToChar = require('../common/keycode_to_char')
 
 ---@class UITextInputElement: UIElement
@@ -8,7 +9,7 @@ local keycodeToChar = require('../common/keycode_to_char')
 ---@field focused_foreground ccTweaked.colors.color
 ---@field text string
 ---@field window ccTweaked.Window
----@field on_return_callbacks function<string>[]
+---@field on_return_callbacks CallbackList
 local UITextInputElement = {}
 UITextInputElement.__index = UITextInputElement
 setmetatable(UITextInputElement, UIElement)
@@ -23,7 +24,7 @@ function UITextInputElement.new(ui_main, x, y, width, height)
     self.focused_foreground = colors.black
     self.text = ''
     self.window = window.create(self.ui_main.monitor, self.x, self.y, self.width, self.height)
-    self.on_return_callbacks = {}
+    self.on_return_callbacks = CallbackList.new()
 
     return self
 end
@@ -61,9 +62,8 @@ function UITextInputElement:onKey(keycode)
     UIElement.onKey(self, keycode)
 
     if keycode == keys.enter then
-        for _, v in ipairs(self.on_return_callbacks) do
-            v(self.text)
-        end
+        self.on_return_callbacks:emit(self.text)
+        self.ui_main:setFocused(nil)
     elseif keycode == keys.backspace then
         self.text = self.text:sub(1, -2)
         self.ui_main:draw()

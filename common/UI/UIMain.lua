@@ -32,7 +32,7 @@ end
 function UIMain:onTouch(x, y)
     for i = #self.elements, 1, -1 do
         local element = self.elements[i]
-        if element:isWithinBounds(x, y) then
+        if element.visible and element:isWithinBounds(x, y) then
             element:onTouch()
             return -- only touch the topmost element
         end
@@ -46,7 +46,9 @@ function UIMain:setFocused(element)
 
     self.focused = element
 
-    element:onFocus(true)
+    if element ~= nil then
+        element:onFocus(true)
+    end
 end
 
 function UIMain:getTouchEventHandler()
@@ -66,7 +68,7 @@ end
 function UIMain:draw()
     self.monitor.clear()
 
-    for i = 1,#self.elements do
+    for i = 1, #self.elements do
         self.elements[i]:draw()
     end
 end

@@ -15,7 +15,7 @@ end
 
 function FlightModeAutoLand:onActivate()
     FlightMode.onActivate(self)
-    self.altitude_pid.setPoint(self.sensor_cluster.altitude.getHeight())
+    self.altitude_pid.setPoint(self.sensor_cluster.altitude.getASL())
 end
 
 ---@param input_consumer InputConsumer
@@ -24,8 +24,8 @@ function FlightModeAutoLand:tick(input_consumer)
 
     self:hoverTick()
 
-    local yProximity = self.sensor_cluster.proximity.getY()
-    if yProximity ~= nil and yProximity < 4 then
+    local agl = self.sensor_cluster.altitude.getAGL()
+    if agl ~= nil and agl < 4 then
         -- TODO we are 2 blocks off the ground, switch flight mode to off
     else
         self.altitude_pid:setPoint(self.altitude_pid.set_point - 1)

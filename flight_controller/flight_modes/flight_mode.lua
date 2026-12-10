@@ -24,4 +24,11 @@ function FlightMode:onActivate() end
 
 function FlightMode:onDeactivate() end
 
+function FlightMode:getTargetASL()
+    return nil
+end
+
+function FlightMode:setTargetASL(ASL)
+end
+
 return FlightMode

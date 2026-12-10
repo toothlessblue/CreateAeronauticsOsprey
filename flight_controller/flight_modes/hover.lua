@@ -20,20 +20,20 @@ function FlightModeHover.new(subsystem_manager, sensor_cluster)
     local parent = FlightMode.new(subsystem_manager, sensor_cluster)
     local self = setmetatable(parent, FlightModeHover)
 
-    self.roll_pid = PIDController.new(0.03, 0.001, 0.07)
+    self.roll_pid = PIDController.new(0.03, 0.001, 0.05)
     self.roll_pid.error_steps = 3
     self.roll_pid.input_rounding = 1000
     self.pitch_pid = PIDController.new(0.4, 0.008, 3.0)
     self.bearing_speed_pid = PIDController.new(0.5, 0.1, 0.3)
 
     self.velocity_x_pid = PIDController.new(0.2, 0.001, 0.05)
-    self.velocity_z_pid = PIDController.new(0.1, 0.001, 0.01)
+    self.velocity_z_pid = PIDController.new(0.07, 0.001, 0.01)
     self.velocity_z_pid.error_steps = 10
 
     self.altitude_pid = PIDController.new(2.0, 0.07, 5.0)
     self.altitude_pid.maximum_fi = 200
     self.altitude_pid.minimum_fi = 0
-    self.altitude_pid:setPoint(self.sensor_cluster.altitude.getHeight())
+    self.altitude_pid:setPoint(self.sensor_cluster.altitude.getASL())
 
     self.rotor_left = subsystem_manager:get('rotor-left')
     self.rotor_right = subsystem_manager:get('rotor-right')
@@ -80,7 +80,7 @@ function FlightModeHover:hoverTick()
     local pitch = self.sensor_cluster.gimbal.getPitch()
     local roll = self.sensor_cluster.gimbal.getRoll()
     local angular_speed = self.sensor_cluster.gimbal.getRates()
-    local current_altitude = self.sensor_cluster.altitude.getHeight()
+    local current_altitude = self.sensor_cluster.altitude.getASL()
 
     self.altitude_pid:tick(current_altitude)
     self.pitch_pid:tick(pitch)
@@ -113,6 +113,14 @@ function FlightModeHover:tick(input_consumer)
 
     self:inputTick(input_consumer)
     self:hoverTick()
+end
+
+function FlightModeHover:getTargetASL()
+    return self.altitude_pid.set_point
+end
+
+function FlightModeHover:setTargetASL(asl)
+    self.altitude_pid:setPoint(asl)
 end
 
 return FlightModeHover

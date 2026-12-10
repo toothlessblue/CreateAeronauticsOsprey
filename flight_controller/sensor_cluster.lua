@@ -61,6 +61,12 @@ return function(config)
             end,
         },
         velocity = {
+            ---@return number
+            ---Returns the magnitude of the raw velocity vector
+            getSpeed = function()
+                local x,y,z = obj.velocity.getRaw()
+                return math.sqrt((x ^ 2) + (y ^ 2) + (z ^ 2))
+            end,
             getRaw = function()
                 return velocity_sensor_x.getVelocity(), velocity_sensor_y.getVelocity(), velocity_sensor_z.getVelocity()
             end,
@@ -71,19 +77,18 @@ return function(config)
             end,
         },
         altitude = {
-            getHeight = function()
+            getASL = function()
                 return altitude_sensor.getHeight()
             end,
-        },
-        proximity = {
-            getY = function()
+            getAGL = function()
                 if not optical_sensor_y.hasHit() then
                     return nil
                 end
 
-                return optical_sensor_y.getDistance()
-            end,
-        }
+                -- the sensor is 2 blocks off the ground when landed
+                return optical_sensor_y.getDistance() - 2
+            end
+        },
     }
 
     return obj

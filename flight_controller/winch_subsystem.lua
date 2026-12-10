@@ -47,7 +47,7 @@ function WinchSubsystem:getControlLoop()
             sleep(1)
 
             if self.target_altitude ~= nil then
-                local current_altitude = self.sensor_cluster.altitude.getHeight()
+                local current_altitude = self.sensor_cluster.altitude.getASL()
                 local target_length = math.max(0, current_altitude - self.target_altitude)
 
                 self:setTargetLength(target_length)

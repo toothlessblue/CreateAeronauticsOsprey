@@ -8,6 +8,8 @@ local program_name = path_sections[#path_sections]
 local startup_filepath = string.format('/startup/%s', program_name)
 
 if not fs.exists(startup_filepath) then
+    print('Installing startup entry for this program')
+
     fs.makeDir('/startup/')
 
     local file = fs.open(startup_filepath, 'w')

@@ -9,8 +9,9 @@ local TailRotorSubsystem = require('tail_rotor_subsystem')
 local WinchSubsystem = require('winch_subsystem')
 local InputManager = require('input_manager')
 local InputConsumer = require('input_consumer')
-local UITextElement = require('../common/UI/UITextElement')
 local UIMain = require('../common/UI/UIMain')
+local UITextElement = require('../common/UI/UITextElement')
+local UITextInputElement = require('../common/UI/UITextInputElement')
 
 local FlightController = require('flight_controller_class')
 local FlightModeHover = require('flight_modes.hover')
@@ -50,7 +51,6 @@ local flight_input_consumer = InputConsumer.new(input_manager)
 input_manager:setDefaultConsumer(flight_input_consumer)
 flight_input_consumer:activateInput()
 
-
 local flight_controller = FlightController.new(subsystem_manager, sensor_cluster, flight_input_consumer)
 
 local flight_mode_off = FlightModeOff.new(subsystem_manager, sensor_cluster)
@@ -60,12 +60,12 @@ local flight_mode_auto_land = FlightModeAutoLand.new(subsystem_manager, sensor_c
 local flight_mode_taxi = FlightModeTaxi.new(subsystem_manager, sensor_cluster)
 
 flight_controller:setFlightMode(flight_mode_off)
-
 ---------------------------------------------
 
 --------- UI Stuff --------------------------
 local ui_main = UIMain.new(config['monitor_name'], input_manager)
 
+---- Flight mode labels
 local lbl_fm_off, lbl_fm_hover, lbl_fm_taxi, lbl_fm_plane, lbl_fm_auto_land
 
 local function allLabelsRed()
@@ -138,12 +138,113 @@ lbl_fm_auto_land.on_touch_callbacks:add(function()
     ui_main:draw()
 end)
 
+---- Altitude input
+
+local input_asl_background, lbl_input_asl_prompt, lbl_input_asl_close, input_asl
+
+input_asl_background = UITextElement.new(ui_main, 1, 1, 29, 5)
+input_asl_background.background = colors.blue
+
+lbl_input_asl_prompt = UITextElement.new(ui_main, 2, 2, 27, 1)
+lbl_input_asl_prompt.text = 'Input new target ASL'
+lbl_input_asl_prompt.background = colors.gray
+lbl_input_asl_prompt.foreground = colors.white
+
+lbl_input_asl_close = UITextElement.new(ui_main, 28, 2, 1, 1)
+lbl_input_asl_close.background = colors.red
+
+input_asl = UITextInputElement.new(ui_main, 2, 4, 27, 1)
+input_asl.on_return_callbacks:add(function(text)
+    lbl_input_asl_prompt.visible = false
+    input_asl_background.visible = false
+    input_asl.visible = false
+    lbl_input_asl_close.visible = false
+    ui_main:draw()
+
+    local altitude = tonumber(text)
+    if altitude == nil then
+        return
+    end
+
+    flight_controller.flight_mode:setTargetASL(altitude)
+end)
+
+lbl_input_asl_close.on_touch_callbacks:add(function()
+    lbl_input_asl_prompt.visible = false
+    input_asl_background.visible = false
+    input_asl.visible = false
+    lbl_input_asl_close.visible = false
+    ui_main:draw()
+end)
+
+lbl_input_asl_prompt.visible = false
+input_asl_background.visible = false
+input_asl.visible = false
+lbl_input_asl_close.visible = false
+
+---- Stat readouts
+
+local lbl_altitude_asl = UITextElement.new(ui_main, 12, 1, 14, 1)
+lbl_altitude_asl.background = colors.gray
+lbl_altitude_asl.text = 'ASL: 0'
+
+lbl_altitude_asl.on_touch_callbacks:add(function()
+    lbl_input_asl_close.visible = true
+    lbl_input_asl_prompt.visible = true
+    input_asl.visible = true
+    input_asl_background.visible = true
+    input_asl.text = ''
+    ui_main:draw()
+end)
+
+local lbl_altitude_agl = UITextElement.new(ui_main, 12, 2, 14, 1)
+lbl_altitude_agl.background = colors.gray
+lbl_altitude_agl.text = 'AGL: n/a'
+
+local lbl_speed = UITextElement.new(ui_main, 12, 3, 14, 1)
+lbl_speed.background = colors.gray
+lbl_speed.text = 'Vel: 0m/s'
+
 ui_main:addElement(lbl_fm_off)
 ui_main:addElement(lbl_fm_taxi)
 ui_main:addElement(lbl_fm_hover)
 ui_main:addElement(lbl_fm_plane)
 ui_main:addElement(lbl_fm_auto_land)
+ui_main:addElement(lbl_altitude_asl)
+ui_main:addElement(lbl_altitude_agl)
+ui_main:addElement(lbl_speed)
+ui_main:addElement(input_asl_background)
+ui_main:addElement(input_asl)
+ui_main:addElement(lbl_input_asl_prompt)
+ui_main:addElement(lbl_input_asl_close)
 ui_main:draw()
+
+local function uiUpdateLoop()
+    while true do
+        local asl = sensor_cluster.altitude.getASL()
+        local target_asl = flight_controller.flight_mode:getTargetASL()
+        local agl = sensor_cluster.altitude.getAGL()
+        local speed = sensor_cluster.velocity.getSpeed()
+
+        if agl == nil then
+            lbl_altitude_agl.text = string.format('AGL: >62m', agl)
+        else
+            lbl_altitude_agl.text = string.format('AGL: %dm', agl)
+        end
+
+        if target_asl == nil then
+            lbl_altitude_asl.text = string.format('ASL: %dm', asl)
+        else
+            lbl_altitude_asl.text = string.format('ASL: %d/%d', asl, target_asl)
+        end
+
+        lbl_speed.text = string.format('Vel: %.1fm/s', speed)
+
+        ui_main:draw()
+
+        sleep(0.5)
+    end
+end
 
 ---------------------------------------------
 
@@ -153,5 +254,6 @@ parallel.waitForAll(
     subsystem_manager:managementLoop(),
     require('../common/event_handler')(event_handlers),
     flight_controller:getControlLoop(),
-    winch:getControlLoop()
+    winch:getControlLoop(),
+    uiUpdateLoop
 )
