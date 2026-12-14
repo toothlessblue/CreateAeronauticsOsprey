@@ -33,7 +33,6 @@ function FlightModeHover.new(subsystem_manager, sensor_cluster)
     self.altitude_pid = PIDController.new(2.0, 0.05, 10.0)
     self.altitude_pid.maximum_fi = 200
     self.altitude_pid.minimum_fi = 0
-    self.altitude_pid:setPoint(self.sensor_cluster.altitude.getASL())
 
     self.rotor_left = subsystem_manager:get('rotor-left')
     self.rotor_right = subsystem_manager:get('rotor-right')
@@ -123,7 +122,9 @@ function FlightModeHover:setTargetASL(asl)
     self.altitude_pid:setPoint(asl)
 end
 
-function FlightModeHover:onActivate() end
+function FlightModeHover:onActivate()
+    self.altitude_pid:setPoint(self.sensor_cluster.altitude.getASL())
+end
 
 function FlightModeHover:onDeactivate() end
 

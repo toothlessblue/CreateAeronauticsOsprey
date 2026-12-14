@@ -27,27 +27,26 @@ to turn them back on if it detects they're off
         - probably caused by getAngles being unreliable at +/- 90deg, figure out how it works and replace with getGravity()
 
     - [x] implement PID controllers
-    - [ ] pilot mode switching 
+    - [x] pilot mode switching 
         - [x] vtol mode
-            - [ ] forward, backward, yaw
-                - [ ] speed limit? adjustable via monitor?
+            - [x] forward, backward, yaw
             - [x] auto height hold
-                - must detect when cannot reach height (upward velocity = 0, max propeller speed, not at target height)
+                - [ ] detect when cannot reach height (upward velocity = 0, max propeller speed, not at target height)
             - [ ] auto land
             - [ ] pitch target option where aircraft can be pitched to any angle (this would be sick to show off)
-        - [ ] raw heli mode
+        - [ ] raw heli mode?
             - might be no purpose for this (except aerobatics)
             - pitch, roll, yaw
             - collective
         - [ ] taxi mode
             - minimal propeller speed (not enough to lift aircraft)
             - just for moving on a runway
-        - [ ] flight mode
+        - [x] flight mode
             - fly like plane
             - probably no autopilot systems for this mode, I think it would be harder to implement
-    - [ ] keyboard controls
+    - [x] keyboard controls
 
-- [ ] fuel tank monitoring system
+- [x] fuel tank monitoring system
 
 - [ ] winch!
     - this will be really cool

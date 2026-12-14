@@ -8,16 +8,11 @@ if not fs.exists(constants.config_filepath) then
     setup_helper.getPeripheralType(config, 'monitor', 'monitor_name')
     setup_helper.getPeripheralType(config, 'create:fluid_tank', 'fluid_tank_name')
     setup_helper.getPeripheralType(config, 'altitude_sensor', 'altitude_sensor_name')
+    setup_helper.getPeripheralType(config, 'navigation_table', 'navigation_table_name')
+    setup_helper.getPeripheralType(config, 'optical_sensor', 'down_optical_sensor_name')
     setup_helper.getMappedPeripheralsOfType(config, 3, 'velocity_sensor', function(p)
         return string.format('velocity_sensor_%s_name', p.getAxis()), peripheral.getName(p)
     end)
-    setup_helper.getNPeripheralsOfType(
-        config,
-        1,
-        'optical_sensor',
-        'down_optical_sensor_name',
-        'down facing optical sensor'
-    )
     setup_helper.getNumber(
         config,
         'unique_modem_channel',

@@ -12,6 +12,7 @@ local InputConsumer = require('input_consumer')
 local UIMain = require('../common/UI/UIMain')
 local UITextElement = require('../common/UI/UITextElement')
 local UITextInputElement = require('../common/UI/UITextInputElement')
+local UICompassElement = require('../common/UI/UICompassElement')
 
 local FlightController = require('flight_controller_class')
 local FlightModeHover = require('flight_modes.hover')
@@ -204,6 +205,8 @@ local lbl_fuel = UITextElement.new(ui_main, 12, 4, 18, 1)
 lbl_fuel.background = colors.gray
 lbl_fuel.text = 'Fuel: 0m'
 
+local compass = UICompassElement.new(ui_main, 1, 5, 10, 1)
+
 ---- Final UI setup
 ui_main:addElement(lbl_fm_off)
 ui_main:addElement(lbl_fm_taxi)
@@ -214,11 +217,11 @@ ui_main:addElement(lbl_altitude_asl)
 ui_main:addElement(lbl_altitude_agl)
 ui_main:addElement(lbl_speed)
 ui_main:addElement(lbl_fuel)
+ui_main:addElement(compass)
 ui_main:addElement(input_asl_background)
 ui_main:addElement(input_asl)
 ui_main:addElement(lbl_input_asl_prompt)
 ui_main:addElement(lbl_input_asl_close)
-ui_main:draw()
 
 local function uiUpdateLoop()
     while true do
@@ -249,6 +252,8 @@ local function uiUpdateLoop()
         else
             lbl_fuel.text = string.format('Fue: %s', fuel_percent)
         end
+
+        compass:setBearing(sensor_cluster.navigation.getHeading())
 
         ui_main:draw()
 

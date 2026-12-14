@@ -28,7 +28,7 @@ requires to work.
         - But I'm not 100% sure it isn't AI slop. If you're reading this SolAstrius, 
           stop using emdashes.
         - Provides the following additional functions to aeronautics peripherals:
-            - navigation_table.getBearing()
+            - navigation_table.getHeading()
             - analog_transmission.setSignal()
             - rope_winch.getLength()
                 - Simulated provides no peripheral for rope_winch :(
@@ -39,3 +39,14 @@ requires to work.
                 - [as stated here](https://solastrius.github.io/CreateAvionics/peripheral/gimbal_sensor.html#v:getAngles) the gimbal sensor becomes unreliable for pitch/roll approaching +/- 90deg,
                   get_gravity provides a more reliable sense of down
 
+## Limitations / things that could be improved
+
+The current system "guesses" how the aircraft can reach a target by setting the propeller speed and angle directly,
+it would be better if the flight controller could be provided with a force/torque output that it would then
+translate into a rotor speed and position. This would be better because, for example, when the aircraft is trying
+to change 2 axis at the same time, it becomes extremely unstable because the 2 outputs clash. If I'm correct,
+then with the proposed system these two targets could be combined into a single force which is translated into
+rotor outputs. It would also allow smoothly interpolating between 2 flight modes with greater ease.
+
+I'm not going to implement this because it would require a significant rewrite, and I've already put enough
+energy into the project; and the aircraft is stable enough as-is so long as you're careful with your inputs.

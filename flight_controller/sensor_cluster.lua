@@ -2,6 +2,7 @@ local rotateVelocity = require('../common/rotate_velocity')
 local constants = require('constants')
 
 local function wrapPeripheralOrError(peripheral_id)
+    print(peripheral_id)
     local p = peripheral.wrap(peripheral_id)
 
     if p == nil then
@@ -40,9 +41,15 @@ return function(config)
     local altitude_sensor = wrapPeripheralOrError(config['altitude_sensor_name'])
     local optical_sensor_y = wrapPeripheralOrError(config['down_optical_sensor_name'])
     local fluid_tank = wrapPeripheralOrError(config['fluid_tank_name'])
+    local navigation_table = wrapPeripheralOrError(config['navigation_table_name'])
 
     local obj -- split definition and assignment so functions can use each other
     obj = {
+        navigation = {
+            getHeading = function()
+                return navigation_table.getHeading() * 0.01745329
+            end,
+        },
         gimbal = {
             getGravity = function()
                 return normalise(gimbal_sensor.getGravity())
@@ -65,7 +72,7 @@ return function(config)
             ---@return number
             ---Returns the magnitude of the raw velocity vector
             getSpeed = function()
-                local x,y,z = obj.velocity.getRaw()
+                local x, y, z = obj.velocity.getRaw()
                 return math.sqrt((x ^ 2) + (y ^ 2) + (z ^ 2))
             end,
             getRaw = function()
@@ -79,7 +86,8 @@ return function(config)
         },
         altitude = {
             getASL = function()
-                return altitude_sensor.getHeight()
+                -- Actual sea level is at Y 63, so its adjusted here
+                return altitude_sensor.getHeight() - 63
             end,
             getAGL = function()
                 if not optical_sensor_y.hasHit() then
@@ -88,7 +96,7 @@ return function(config)
 
                 -- the sensor is 2 blocks off the ground when landed
                 return optical_sensor_y.getDistance() - 2
-            end
+            end,
         },
         fuel = {
             getMbMax = function()
@@ -116,7 +124,7 @@ return function(config)
                     return string.format('%02d:%02d:%02d', hours_remaining, minutes, seconds)
                 end
             end,
-        }
+        },
     }
 
     return obj
